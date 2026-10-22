@@ -8,10 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,6 +117,46 @@ class OptimizadorDefectosTest {
         Files.createDirectory(CSV);
         assertThrows(UncheckedIOException.class, () -> new Optimizador()
                 .resolver("VORAZ", new int[] {1}, new int[] {1}, 1, true, false));
+    }
+
+    /**
+     * Defecto 7: la bitácora es un ArrayList público y estático; con varios hilos se pierden
+     * registros o se lanza una excepción. Se lee por reflexión porque la corrección la hace privada.
+     */
+    @Test
+    void bitacoraNoPierdeRegistrosConVariosHilos() throws Exception {
+        List<String> bitacora = bitacora();
+        bitacora.clear();
+        int hilos = 8;
+        int llamadasPorHilo = 2_000;
+        ExecutorService ejecutor = Executors.newFixedThreadPool(hilos);
+        CountDownLatch salida = new CountDownLatch(1);
+        List<Future<?>> tareas = new ArrayList<>();
+        for (int h = 0; h < hilos; h++) {
+            tareas.add(ejecutor.submit(() -> {
+                salida.await();
+                for (int i = 0; i < llamadasPorHilo; i++) {
+                    new Optimizador().resolver("VORAZ", new int[] {1}, new int[] {1}, 1, false, true);
+                }
+                return null;
+            }));
+        }
+        salida.countDown();
+        try {
+            for (Future<?> tarea : tareas) {
+                tarea.get();
+            }
+        } finally {
+            ejecutor.shutdown();
+        }
+        assertEquals(hilos * llamadasPorHilo, bitacora.size());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> bitacora() throws ReflectiveOperationException {
+        Field campo = Optimizador.class.getDeclaredField("bitacora");
+        campo.setAccessible(true);
+        return (List<String>) campo.get(null);
     }
 
     private static int[] unos(int n) {
