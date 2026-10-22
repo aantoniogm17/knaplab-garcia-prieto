@@ -2,10 +2,17 @@ package mx.tecnm.knaplab.algoritmos;
 
 import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.Solucion;
+import mx.tecnm.knaplab.Solver;
 
 /** Fuerza bruta: enumera los 2^n subconjuntos. Solo oráculo de pruebas; rechaza n > 20. */
-public class FuerzaBruta {
+public class FuerzaBruta implements Solver {
 
+    @Override
+    public String nombre() {
+        return "fb";
+    }
+
+    @Override
     public Solucion resolver(Instancia instancia) {
         int[] pesos = instancia.pesos();
         int[] valores = instancia.valores();

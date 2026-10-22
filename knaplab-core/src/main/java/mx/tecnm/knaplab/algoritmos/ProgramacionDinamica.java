@@ -2,10 +2,17 @@ package mx.tecnm.knaplab.algoritmos;
 
 import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.Solucion;
+import mx.tecnm.knaplab.Solver;
 
 /** Programación dinámica con tabla completa de (n+1)×(C+1) y reconstrucción de la selección. */
-public class ProgramacionDinamica {
+public class ProgramacionDinamica implements Solver {
 
+    @Override
+    public String nombre() {
+        return "pd";
+    }
+
+    @Override
     public Solucion resolver(Instancia instancia) {
         int[] pesos = instancia.pesos();
         int[] valores = instancia.valores();

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import mx.tecnm.knaplab.algoritmos.FuerzaBruta;
@@ -14,6 +15,11 @@ import mx.tecnm.knaplab.algoritmos.ProgramacionDinamica;
 import mx.tecnm.knaplab.algoritmos.Voraz;
 
 public class Optimizador {
+
+    private static final Map<String, Solver> SOLVERS = Map.of(
+            "VORAZ", new Voraz(),
+            "DINAMICA", new ProgramacionDinamica(),
+            "FUERZA_BRUTA", new FuerzaBruta());
 
     private static final List<String> bitacora = Collections.synchronizedList(new ArrayList<>());
 
@@ -28,17 +34,10 @@ public class Optimizador {
                           boolean guardarCsv, boolean medirTiempo) {
         Instancia instancia = construirInstancia(algoritmo, pesos, valores, capacidad);
         long inicio = System.nanoTime();
-        Solucion solucion;
-
-        if (algoritmo.equals("VORAZ")) {
-            solucion = new Voraz().resolver(instancia);
-        } else if (algoritmo.equals("DINAMICA")) {
-            solucion = new ProgramacionDinamica().resolver(instancia);
-        } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            solucion = new FuerzaBruta().resolver(instancia);
-        } else {
+        Solver solver = SOLVERS.get(algoritmo);
+        if (solver == null)
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
-        }
+        Solucion solucion = solver.resolver(instancia);
 
         int[] seleccion = aArreglo(solucion, instancia.n());
         if (medirTiempo) {

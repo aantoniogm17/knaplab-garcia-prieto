@@ -4,10 +4,17 @@ import java.util.Arrays;
 
 import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.Solucion;
+import mx.tecnm.knaplab.Solver;
 
 /** Algoritmo voraz: toma los artículos por razón valor/peso descendente mientras quepan. */
-public class Voraz {
+public class Voraz implements Solver {
 
+    @Override
+    public String nombre() {
+        return "voraz";
+    }
+
+    @Override
     public Solucion resolver(Instancia instancia) {
         int[] pesos = instancia.pesos();
         int[] valores = instancia.valores();
