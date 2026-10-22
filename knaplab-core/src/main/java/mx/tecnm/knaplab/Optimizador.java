@@ -22,16 +22,16 @@ public class Optimizador {
 
     public int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad,
                           boolean guardarCsv, boolean medirTiempo) {
-        validarEntradas(algoritmo, pesos, valores, capacidad);
+        Instancia instancia = construirInstancia(algoritmo, pesos, valores, capacidad);
         long inicio = System.nanoTime();
         int[] seleccion;
 
         if (algoritmo.equals("VORAZ")) {
-            seleccion = resolverVoraz(pesos, valores, capacidad);
+            seleccion = resolverVoraz(instancia);
         } else if (algoritmo.equals("DINAMICA")) {
-            seleccion = resolverDinamica(pesos, valores, capacidad);
+            seleccion = resolverDinamica(instancia);
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            seleccion = resolverFuerzaBruta(pesos, valores, capacidad);
+            seleccion = resolverFuerzaBruta(instancia);
         } else {
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
@@ -45,17 +45,16 @@ public class Optimizador {
         return seleccion;
     }
 
-    private static void validarEntradas(String algoritmo, int[] pesos, int[] valores, int capacidad) {
+    /** Valida los arreglos y arma la instancia; el Builder y Articulo validan capacidad, pesos y valores. */
+    private static Instancia construirInstancia(String algoritmo, int[] pesos, int[] valores, int capacidad) {
         if (algoritmo == null || pesos == null || valores == null)
             throw new IllegalArgumentException("algoritmo, pesos y valores no pueden ser null");
         if (pesos.length != valores.length)
             throw new IllegalArgumentException("pesos y valores deben tener la misma longitud");
-        if (capacidad < 0)
-            throw new IllegalArgumentException("La capacidad no puede ser negativa: " + capacidad);
+        Instancia.Builder builder = Instancia.builder().capacidad(capacidad);
         for (int i = 0; i < pesos.length; i++)
-            if (pesos[i] <= 0 || valores[i] < 0)
-                throw new IllegalArgumentException(
-                        "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
+            builder.agregar(pesos[i], valores[i]);
+        return builder.build();
     }
 
     private static void registrarTiempo(String algoritmo, long inicio) {
@@ -71,21 +70,34 @@ public class Optimizador {
         }
     }
 
-    private int[] resolverVoraz(int[] pesos, int[] valores, int capacidad) {
+    private static int[] pesos(Instancia instancia) {
+        return instancia.articulos().stream().mapToInt(Articulo::peso).toArray();
+    }
+
+    private static int[] valores(Instancia instancia) {
+        return instancia.articulos().stream().mapToInt(Articulo::valor).toArray();
+    }
+
+    private int[] resolverVoraz(Instancia instancia) {
+        int[] pesos = pesos(instancia);
+        int[] valores = valores(instancia);
         int n = pesos.length;
         int[] seleccion = new int[n];
         Integer[] idx = new Integer[n];
         for (int i = 0; i < n; i++) idx[i] = i;
         Arrays.sort(idx, (a, b) -> Double.compare(
                 (double) valores[b] / pesos[b], (double) valores[a] / pesos[a]));
-        int restante = capacidad;
+        int restante = instancia.capacidad();
         for (int i : idx) {
             if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
         }
         return seleccion;
     }
 
-    private int[] resolverDinamica(int[] pesos, int[] valores, int capacidad) {
+    private int[] resolverDinamica(Instancia instancia) {
+        int[] pesos = pesos(instancia);
+        int[] valores = valores(instancia);
+        int capacidad = instancia.capacidad();
         int n = pesos.length;
         int[] seleccion = new int[n];
         long[][] dp = new long[n + 1][capacidad + 1];
@@ -100,7 +112,10 @@ public class Optimizador {
         return seleccion;
     }
 
-    private int[] resolverFuerzaBruta(int[] pesos, int[] valores, int capacidad) {
+    private int[] resolverFuerzaBruta(Instancia instancia) {
+        int[] pesos = pesos(instancia);
+        int[] valores = valores(instancia);
+        int capacidad = instancia.capacidad();
         int n = pesos.length;
         int[] seleccion = new int[n];
         if (n > 20)
