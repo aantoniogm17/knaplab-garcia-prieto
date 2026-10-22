@@ -2,16 +2,36 @@ package mx.tecnm.knaplab.legacy;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Optimizador {
 
-    public static List<String> bitacora = new ArrayList<>();
+    private static final List<String> bitacora = Collections.synchronizedList(new ArrayList<>());
+
+    /** Copia de solo lectura de la bitácora de tiempos. */
+    public static List<String> obtenerBitacora() {
+        synchronized (bitacora) {
+            return List.copyOf(bitacora);
+        }
+    }
 
     public int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad,
                           boolean guardarCsv, boolean medirTiempo) {
+        if (algoritmo == null || pesos == null || valores == null)
+            throw new IllegalArgumentException("algoritmo, pesos y valores no pueden ser null");
+        if (pesos.length != valores.length)
+            throw new IllegalArgumentException("pesos y valores deben tener la misma longitud");
+        if (capacidad < 0)
+            throw new IllegalArgumentException("La capacidad no puede ser negativa: " + capacidad);
+        for (int i = 0; i < pesos.length; i++)
+            if (pesos[i] <= 0 || valores[i] < 0)
+                throw new IllegalArgumentException(
+                        "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
         long inicio = System.nanoTime();
         int n = pesos.length;
         int[] seleccion = new int[n];
@@ -26,7 +46,7 @@ public class Optimizador {
                 if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
             }
         } else if (algoritmo.equals("DINAMICA")) {
-            int[][] dp = new int[n + 1][capacidad + 1];
+            long[][] dp = new long[n + 1][capacidad + 1];
             for (int i = 1; i <= n; i++)
                 for (int w = 0; w <= capacidad; w++) {
                     dp[i][w] = dp[i - 1][w];
@@ -36,9 +56,11 @@ public class Optimizador {
             for (int i = n, w = capacidad; i > 0; i--)
                 if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            int mejor = -1;
+            if (n > 20)
+                throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
+            long mejor = -1;
             for (long m = 0; m < (1L << n); m++) {
-                int p = 0, v = 0;
+                long p = 0, v = 0;
                 for (int i = 0; i < n; i++)
                     if ((m & (1L << i)) != 0) { p += pesos[i]; v += valores[i]; }
                 if (p <= capacidad && v > mejor) {
@@ -47,7 +69,7 @@ public class Optimizador {
                 }
             }
         } else {
-            throw new RuntimeException("Algoritmo desconocido: " + algoritmo);
+            throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
 
         if (medirTiempo) {
@@ -55,9 +77,10 @@ public class Optimizador {
         }
         if (guardarCsv) {
             try (FileWriter fw = new FileWriter("resultados.csv", true)) {
-                fw.write(algoritmo + "," + Arrays.toString(seleccion) + "\n");
+                fw.write(algoritmo + "," + Arrays.stream(seleccion).mapToObj(String::valueOf)
+                        .collect(Collectors.joining(";")) + "\n");
             } catch (IOException e) {
-                e.printStackTrace();
+                throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
             }
         }
         return seleccion;
