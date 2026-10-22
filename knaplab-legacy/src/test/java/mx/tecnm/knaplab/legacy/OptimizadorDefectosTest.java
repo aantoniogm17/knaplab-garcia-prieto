@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -99,6 +100,17 @@ class OptimizadorDefectosTest {
     void csvEscribeDosCamposPorLinea() throws IOException {
         new Optimizador().resolver("VORAZ", new int[] {10, 20, 30}, new int[] {60, 100, 120}, 50, true, false);
         assertEquals(List.of("VORAZ,1;1;0"), Files.readAllLines(CSV));
+    }
+
+    /**
+     * Defecto 6: un error al escribir el CSV se imprime y se ignora, así que el llamador cree que
+     * el resultado se guardó. Se provoca creando un directorio con el nombre del archivo.
+     */
+    @Test
+    void errorAlEscribirCsvSePropaga() throws IOException {
+        Files.createDirectory(CSV);
+        assertThrows(UncheckedIOException.class, () -> new Optimizador()
+                .resolver("VORAZ", new int[] {1}, new int[] {1}, 1, true, false));
     }
 
     private static int[] unos(int n) {
