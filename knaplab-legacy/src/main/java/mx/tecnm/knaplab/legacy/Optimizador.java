@@ -36,6 +36,8 @@ public class Optimizador {
             for (int i = n, w = capacidad; i > 0; i--)
                 if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
+            if (n > 20)
+                throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
             long mejor = -1;
             for (long m = 0; m < (1L << n); m++) {
                 long p = 0, v = 0;
