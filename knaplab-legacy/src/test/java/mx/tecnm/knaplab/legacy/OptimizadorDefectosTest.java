@@ -23,4 +23,12 @@ class OptimizadorDefectosTest {
         int[] valores = {1, 1};
         assertArrayEquals(new int[] {0, 0}, resolver("FUERZA_BRUTA", pesos, valores, 1_000_000_000));
     }
+
+    /** Defecto 2: la tabla int de la programación dinámica se desborda y pierde el óptimo. */
+    @Test
+    void dinamicaEncuentraElOptimoConValoresGrandes() {
+        int[] pesos = {1, 1};
+        int[] valores = {2_000_000_000, 2_000_000_000};
+        assertArrayEquals(new int[] {1, 1}, resolver("DINAMICA", pesos, valores, 2));
+    }
 }
