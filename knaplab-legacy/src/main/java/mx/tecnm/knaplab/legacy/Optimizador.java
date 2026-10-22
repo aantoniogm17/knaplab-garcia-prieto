@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Optimizador {
 
@@ -67,7 +68,8 @@ public class Optimizador {
         }
         if (guardarCsv) {
             try (FileWriter fw = new FileWriter("resultados.csv", true)) {
-                fw.write(algoritmo + "," + Arrays.toString(seleccion) + "\n");
+                fw.write(algoritmo + "," + Arrays.stream(seleccion).mapToObj(String::valueOf)
+                        .collect(Collectors.joining(";")) + "\n");
             } catch (IOException e) {
                 e.printStackTrace();
             }
