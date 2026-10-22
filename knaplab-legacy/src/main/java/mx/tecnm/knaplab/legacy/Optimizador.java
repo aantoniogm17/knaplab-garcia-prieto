@@ -36,9 +36,9 @@ public class Optimizador {
             for (int i = n, w = capacidad; i > 0; i--)
                 if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            int mejor = -1;
+            long mejor = -1;
             for (long m = 0; m < (1L << n); m++) {
-                int p = 0, v = 0;
+                long p = 0, v = 0;
                 for (int i = 0; i < n; i++)
                     if ((m & (1L << i)) != 0) { p += pesos[i]; v += valores[i]; }
                 if (p <= capacidad && v > mejor) {
