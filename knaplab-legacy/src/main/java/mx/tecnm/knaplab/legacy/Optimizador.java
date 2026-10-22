@@ -5,12 +5,20 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class Optimizador {
 
-    public static List<String> bitacora = new ArrayList<>();
+    private static final List<String> bitacora = Collections.synchronizedList(new ArrayList<>());
+
+    /** Copia de solo lectura de la bitácora de tiempos. */
+    public static List<String> obtenerBitacora() {
+        synchronized (bitacora) {
+            return List.copyOf(bitacora);
+        }
+    }
 
     public int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad,
                           boolean guardarCsv, boolean medirTiempo) {
