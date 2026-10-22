@@ -2,6 +2,7 @@ package mx.tecnm.knaplab.legacy;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -71,7 +72,7 @@ public class Optimizador {
                 fw.write(algoritmo + "," + Arrays.stream(seleccion).mapToObj(String::valueOf)
                         .collect(Collectors.joining(";")) + "\n");
             } catch (IOException e) {
-                e.printStackTrace();
+                throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
             }
         }
         return seleccion;
