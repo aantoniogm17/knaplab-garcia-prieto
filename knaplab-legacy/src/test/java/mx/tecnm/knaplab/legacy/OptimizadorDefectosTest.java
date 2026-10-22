@@ -51,6 +51,29 @@ class OptimizadorDefectosTest {
                 () -> assertDoesNotThrow(() -> resolver("FUERZA_BRUTA", unos(20), unos(20), 20)));
     }
 
+    /**
+     * Defecto 4: las entradas no se validan. Según el caso, falla con NullPointerException o
+     * ArrayIndexOutOfBoundsException, o devuelve una selección sin sentido sin avisar.
+     */
+    @Test
+    void rechazaEntradasInvalidasConIllegalArgumentException() {
+        int[] uno = {1};
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> resolver(null, uno, uno, 1)),
+                () -> assertThrows(IllegalArgumentException.class, () -> resolver("VORAZ", null, uno, 1)),
+                () -> assertThrows(IllegalArgumentException.class, () -> resolver("DINAMICA", uno, null, 1)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("DINAMICA", new int[] {1}, new int[] {1, 2}, 3)),
+                () -> assertThrows(IllegalArgumentException.class, () -> resolver("VORAZ", uno, uno, -1)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("VORAZ", new int[] {0, 5}, new int[] {3, 4}, 5)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("VORAZ", new int[] {-5, 10}, new int[] {1, 10}, 5)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("VORAZ", new int[] {1, 1}, new int[] {-3, 2}, 2)),
+                () -> assertThrows(IllegalArgumentException.class, () -> resolver("Voraz", uno, uno, 1)));
+    }
+
     private static int[] unos(int n) {
         int[] arreglo = new int[n];
         Arrays.fill(arreglo, 1);
