@@ -26,7 +26,7 @@ public class Optimizador {
                 if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
             }
         } else if (algoritmo.equals("DINAMICA")) {
-            int[][] dp = new int[n + 1][capacidad + 1];
+            long[][] dp = new long[n + 1][capacidad + 1];
             for (int i = 1; i <= n; i++)
                 for (int w = 0; w <= capacidad; w++) {
                     dp[i][w] = dp[i - 1][w];
