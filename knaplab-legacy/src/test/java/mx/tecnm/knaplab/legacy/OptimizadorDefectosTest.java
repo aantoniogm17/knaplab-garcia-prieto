@@ -1,6 +1,11 @@
 package mx.tecnm.knaplab.legacy;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,5 +35,25 @@ class OptimizadorDefectosTest {
         int[] pesos = {1, 1};
         int[] valores = {2_000_000_000, 2_000_000_000};
         assertArrayEquals(new int[] {1, 1}, resolver("DINAMICA", pesos, valores, 2));
+    }
+
+    /**
+     * Defecto 3: la fuerza bruta no limita n. Con n = 64 el desplazamiento 1L << 64 vale 1 y
+     * devuelve una selección vacía; entre 21 y 62 el tiempo crece como 2^n.
+     */
+    @Test
+    void fuerzaBrutaRechazaMasDeVeinteArticulos() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("FUERZA_BRUTA", unos(64), unos(64), 64)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> resolver("FUERZA_BRUTA", unos(21), unos(21), 21)),
+                () -> assertDoesNotThrow(() -> resolver("FUERZA_BRUTA", unos(20), unos(20), 20)));
+    }
+
+    private static int[] unos(int n) {
+        int[] arreglo = new int[n];
+        Arrays.fill(arreglo, 1);
+        return arreglo;
     }
 }
