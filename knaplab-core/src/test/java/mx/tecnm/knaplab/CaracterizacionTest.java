@@ -6,16 +6,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import mx.tecnm.knaplab.algoritmos.RegistroSolvers;
+
 /**
- * Pruebas de caracterización de {@link Optimizador} (Parte B3).
+ * Pruebas de caracterización (Parte B3) migradas a la API de KnapLab (Parte B4, paso 8).
  *
- * <p>Registran el arreglo de selección que el código original devuelve hoy, sin juzgar si es
- * correcto, para detectar cualquier cambio de comportamiento en las correcciones (B2) y en la
- * refactorización (B4). Los valores esperados se obtuvieron ejecutando el código original.
- * Todas las instancias tienen 10 artículos o menos y entradas válidas; se llama siempre con
- * {@code guardarCsv = false} y {@code medirTiempo = false} para no producir efectos externos.
+ * <p>Son las mismas 30 pruebas que se escribieron sobre el {@code Optimizador} original, con los
+ * mismos arreglos esperados; solo cambia la forma de invocar el algoritmo: ahora se crea con
+ * {@link RegistroSolvers} y se resuelve una {@link Instancia}. La {@link Solucion} se convierte
+ * al arreglo de ceros y unos que devolvía el código legado.
  */
-class OptimizadorCaracterizacionTest {
+class CaracterizacionTest {
+
+    private static final RegistroSolvers REGISTRO = RegistroSolvers.predeterminado();
 
     // Instancia de la presentación de la unidad: capacidad 50.
     private static final int[] PRES_PESOS = {10, 20, 30};
@@ -67,16 +70,25 @@ class OptimizadorCaracterizacionTest {
     private static final int[] PIERDE_VALORES = {2, 10, 10};
     private static final int PIERDE_CAP = 20;
 
-    private static int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad) {
-        return new Optimizador().resolver(algoritmo, pesos, valores, capacidad, false, false);
+    private static int[] resolver(String nombre, int[] pesos, int[] valores, int capacidad) {
+        Instancia.Builder builder = Instancia.builder().capacidad(capacidad);
+        for (int i = 0; i < pesos.length; i++) {
+            builder.agregar(pesos[i], valores[i]);
+        }
+        Solucion solucion = REGISTRO.crear(nombre).resolver(builder.build());
+        int[] seleccion = new int[pesos.length];
+        for (int id : solucion.seleccionados()) {
+            seleccion[id] = 1;
+        }
+        return seleccion;
     }
 
     @Nested
-    @DisplayName("VORAZ")
+    @DisplayName("voraz")
     class Voraz {
 
         private int[] resolver(int[] pesos, int[] valores, int capacidad) {
-            return OptimizadorCaracterizacionTest.resolver("VORAZ", pesos, valores, capacidad);
+            return CaracterizacionTest.resolver("voraz", pesos, valores, capacidad);
         }
 
         @Test
@@ -132,11 +144,11 @@ class OptimizadorCaracterizacionTest {
     }
 
     @Nested
-    @DisplayName("DINAMICA")
+    @DisplayName("pd")
     class Dinamica {
 
         private int[] resolver(int[] pesos, int[] valores, int capacidad) {
-            return OptimizadorCaracterizacionTest.resolver("DINAMICA", pesos, valores, capacidad);
+            return CaracterizacionTest.resolver("pd", pesos, valores, capacidad);
         }
 
         @Test
@@ -192,11 +204,11 @@ class OptimizadorCaracterizacionTest {
     }
 
     @Nested
-    @DisplayName("FUERZA_BRUTA")
+    @DisplayName("fb")
     class FuerzaBruta {
 
         private int[] resolver(int[] pesos, int[] valores, int capacidad) {
-            return OptimizadorCaracterizacionTest.resolver("FUERZA_BRUTA", pesos, valores, capacidad);
+            return CaracterizacionTest.resolver("fb", pesos, valores, capacidad);
         }
 
         @Test
