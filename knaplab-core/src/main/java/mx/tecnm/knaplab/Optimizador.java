@@ -24,18 +24,19 @@ public class Optimizador {
                           boolean guardarCsv, boolean medirTiempo) {
         Instancia instancia = construirInstancia(algoritmo, pesos, valores, capacidad);
         long inicio = System.nanoTime();
-        int[] seleccion;
+        Solucion solucion;
 
         if (algoritmo.equals("VORAZ")) {
-            seleccion = resolverVoraz(instancia);
+            solucion = resolverVoraz(instancia);
         } else if (algoritmo.equals("DINAMICA")) {
-            seleccion = resolverDinamica(instancia);
+            solucion = resolverDinamica(instancia);
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            seleccion = resolverFuerzaBruta(instancia);
+            solucion = resolverFuerzaBruta(instancia);
         } else {
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
 
+        int[] seleccion = aArreglo(solucion, instancia.n());
         if (medirTiempo) {
             registrarTiempo(algoritmo, inicio);
         }
@@ -55,6 +56,13 @@ public class Optimizador {
         for (int i = 0; i < pesos.length; i++)
             builder.agregar(pesos[i], valores[i]);
         return builder.build();
+    }
+
+    /** Convierte la solución al arreglo de ceros y unos que devuelve resolver. */
+    private static int[] aArreglo(Solucion solucion, int n) {
+        int[] seleccion = new int[n];
+        for (int id : solucion.seleccionados()) seleccion[id] = 1;
+        return seleccion;
     }
 
     private static void registrarTiempo(String algoritmo, long inicio) {
@@ -78,7 +86,7 @@ public class Optimizador {
         return instancia.articulos().stream().mapToInt(Articulo::valor).toArray();
     }
 
-    private int[] resolverVoraz(Instancia instancia) {
+    private Solucion resolverVoraz(Instancia instancia) {
         int[] pesos = pesos(instancia);
         int[] valores = valores(instancia);
         int n = pesos.length;
@@ -91,10 +99,10 @@ public class Optimizador {
         for (int i : idx) {
             if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
         }
-        return seleccion;
+        return Solucion.deSeleccion(instancia, seleccion);
     }
 
-    private int[] resolverDinamica(Instancia instancia) {
+    private Solucion resolverDinamica(Instancia instancia) {
         int[] pesos = pesos(instancia);
         int[] valores = valores(instancia);
         int capacidad = instancia.capacidad();
@@ -109,10 +117,10 @@ public class Optimizador {
             }
         for (int i = n, w = capacidad; i > 0; i--)
             if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
-        return seleccion;
+        return Solucion.deSeleccion(instancia, seleccion);
     }
 
-    private int[] resolverFuerzaBruta(Instancia instancia) {
+    private Solucion resolverFuerzaBruta(Instancia instancia) {
         int[] pesos = pesos(instancia);
         int[] valores = valores(instancia);
         int capacidad = instancia.capacidad();
@@ -130,6 +138,6 @@ public class Optimizador {
                 for (int i = 0; i < n; i++) seleccion[i] = (int) ((m >> i) & 1);
             }
         }
-        return seleccion;
+        return Solucion.deSeleccion(instancia, seleccion);
     }
 }
