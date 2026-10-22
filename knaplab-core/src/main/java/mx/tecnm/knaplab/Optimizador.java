@@ -10,16 +10,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import mx.tecnm.knaplab.algoritmos.FuerzaBruta;
-import mx.tecnm.knaplab.algoritmos.ProgramacionDinamica;
-import mx.tecnm.knaplab.algoritmos.Voraz;
+import mx.tecnm.knaplab.algoritmos.RegistroSolvers;
 
 public class Optimizador {
 
-    private static final Map<String, Solver> SOLVERS = Map.of(
-            "VORAZ", new Voraz(),
-            "DINAMICA", new ProgramacionDinamica(),
-            "FUERZA_BRUTA", new FuerzaBruta());
+    /** Nombres del código legado traducidos a los nombres de KnapLab. */
+    private static final Map<String, String> NOMBRES = Map.of(
+            "VORAZ", "voraz",
+            "DINAMICA", "pd",
+            "FUERZA_BRUTA", "fb");
+
+    private static final RegistroSolvers REGISTRO = RegistroSolvers.predeterminado();
 
     private static final List<String> bitacora = Collections.synchronizedList(new ArrayList<>());
 
@@ -34,10 +35,10 @@ public class Optimizador {
                           boolean guardarCsv, boolean medirTiempo) {
         Instancia instancia = construirInstancia(algoritmo, pesos, valores, capacidad);
         long inicio = System.nanoTime();
-        Solver solver = SOLVERS.get(algoritmo);
-        if (solver == null)
+        String nombre = NOMBRES.get(algoritmo);
+        if (nombre == null)
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
-        Solucion solucion = solver.resolver(instancia);
+        Solucion solucion = REGISTRO.crear(nombre).resolver(instancia);
 
         int[] seleccion = aArreglo(solucion, instancia.n());
         if (medirTiempo) {
