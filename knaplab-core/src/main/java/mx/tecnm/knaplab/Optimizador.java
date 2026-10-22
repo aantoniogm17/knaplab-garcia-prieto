@@ -33,41 +33,14 @@ public class Optimizador {
                 throw new IllegalArgumentException(
                         "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
         long inicio = System.nanoTime();
-        int n = pesos.length;
-        int[] seleccion = new int[n];
+        int[] seleccion;
 
         if (algoritmo.equals("VORAZ")) {
-            Integer[] idx = new Integer[n];
-            for (int i = 0; i < n; i++) idx[i] = i;
-            Arrays.sort(idx, (a, b) -> Double.compare(
-                    (double) valores[b] / pesos[b], (double) valores[a] / pesos[a]));
-            int restante = capacidad;
-            for (int i : idx) {
-                if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
-            }
+            seleccion = resolverVoraz(pesos, valores, capacidad);
         } else if (algoritmo.equals("DINAMICA")) {
-            long[][] dp = new long[n + 1][capacidad + 1];
-            for (int i = 1; i <= n; i++)
-                for (int w = 0; w <= capacidad; w++) {
-                    dp[i][w] = dp[i - 1][w];
-                    if (pesos[i - 1] <= w)
-                        dp[i][w] = Math.max(dp[i][w], dp[i - 1][w - pesos[i - 1]] + valores[i - 1]);
-                }
-            for (int i = n, w = capacidad; i > 0; i--)
-                if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
+            seleccion = resolverDinamica(pesos, valores, capacidad);
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            if (n > 20)
-                throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
-            long mejor = -1;
-            for (long m = 0; m < (1L << n); m++) {
-                long p = 0, v = 0;
-                for (int i = 0; i < n; i++)
-                    if ((m & (1L << i)) != 0) { p += pesos[i]; v += valores[i]; }
-                if (p <= capacidad && v > mejor) {
-                    mejor = v;
-                    for (int i = 0; i < n; i++) seleccion[i] = (int) ((m >> i) & 1);
-                }
-            }
+            seleccion = resolverFuerzaBruta(pesos, valores, capacidad);
         } else {
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
@@ -81,6 +54,53 @@ public class Optimizador {
                         .collect(Collectors.joining(";")) + "\n");
             } catch (IOException e) {
                 throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
+            }
+        }
+        return seleccion;
+    }
+
+    private int[] resolverVoraz(int[] pesos, int[] valores, int capacidad) {
+        int n = pesos.length;
+        int[] seleccion = new int[n];
+        Integer[] idx = new Integer[n];
+        for (int i = 0; i < n; i++) idx[i] = i;
+        Arrays.sort(idx, (a, b) -> Double.compare(
+                (double) valores[b] / pesos[b], (double) valores[a] / pesos[a]));
+        int restante = capacidad;
+        for (int i : idx) {
+            if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
+        }
+        return seleccion;
+    }
+
+    private int[] resolverDinamica(int[] pesos, int[] valores, int capacidad) {
+        int n = pesos.length;
+        int[] seleccion = new int[n];
+        long[][] dp = new long[n + 1][capacidad + 1];
+        for (int i = 1; i <= n; i++)
+            for (int w = 0; w <= capacidad; w++) {
+                dp[i][w] = dp[i - 1][w];
+                if (pesos[i - 1] <= w)
+                    dp[i][w] = Math.max(dp[i][w], dp[i - 1][w - pesos[i - 1]] + valores[i - 1]);
+            }
+        for (int i = n, w = capacidad; i > 0; i--)
+            if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
+        return seleccion;
+    }
+
+    private int[] resolverFuerzaBruta(int[] pesos, int[] valores, int capacidad) {
+        int n = pesos.length;
+        int[] seleccion = new int[n];
+        if (n > 20)
+            throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
+        long mejor = -1;
+        for (long m = 0; m < (1L << n); m++) {
+            long p = 0, v = 0;
+            for (int i = 0; i < n; i++)
+                if ((m & (1L << i)) != 0) { p += pesos[i]; v += valores[i]; }
+            if (p <= capacidad && v > mejor) {
+                mejor = v;
+                for (int i = 0; i < n; i++) seleccion[i] = (int) ((m >> i) & 1);
             }
         }
         return seleccion;
