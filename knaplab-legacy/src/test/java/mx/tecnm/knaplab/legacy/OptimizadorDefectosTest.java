@@ -3,10 +3,17 @@ package mx.tecnm.knaplab.legacy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -16,6 +23,19 @@ import org.junit.jupiter.api.Test;
  * corrección correspondiente llegó en el commit siguiente.
  */
 class OptimizadorDefectosTest {
+
+    /** Archivo que escribe Optimizador en el directorio de trabajo (el del módulo al probar). */
+    private static final Path CSV = Path.of("resultados.csv");
+
+    @BeforeEach
+    void borrarCsvAntes() throws IOException {
+        Files.deleteIfExists(CSV);
+    }
+
+    @AfterEach
+    void borrarCsvDespues() throws IOException {
+        Files.deleteIfExists(CSV);
+    }
 
     private static int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad) {
         return new Optimizador().resolver(algoritmo, pesos, valores, capacidad, false, false);
@@ -72,6 +92,13 @@ class OptimizadorDefectosTest {
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> resolver("VORAZ", new int[] {1, 1}, new int[] {-3, 2}, 2)),
                 () -> assertThrows(IllegalArgumentException.class, () -> resolver("Voraz", uno, uno, 1)));
+    }
+
+    /** Defecto 5: el CSV queda corrupto porque la selección se escribe con comas internas. */
+    @Test
+    void csvEscribeDosCamposPorLinea() throws IOException {
+        new Optimizador().resolver("VORAZ", new int[] {10, 20, 30}, new int[] {60, 100, 120}, 50, true, false);
+        assertEquals(List.of("VORAZ,1;1;0"), Files.readAllLines(CSV));
     }
 
     private static int[] unos(int n) {
