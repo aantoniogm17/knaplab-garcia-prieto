@@ -22,16 +22,7 @@ public class Optimizador {
 
     public int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad,
                           boolean guardarCsv, boolean medirTiempo) {
-        if (algoritmo == null || pesos == null || valores == null)
-            throw new IllegalArgumentException("algoritmo, pesos y valores no pueden ser null");
-        if (pesos.length != valores.length)
-            throw new IllegalArgumentException("pesos y valores deben tener la misma longitud");
-        if (capacidad < 0)
-            throw new IllegalArgumentException("La capacidad no puede ser negativa: " + capacidad);
-        for (int i = 0; i < pesos.length; i++)
-            if (pesos[i] <= 0 || valores[i] < 0)
-                throw new IllegalArgumentException(
-                        "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
+        validarEntradas(algoritmo, pesos, valores, capacidad);
         long inicio = System.nanoTime();
         int[] seleccion;
 
@@ -46,17 +37,38 @@ public class Optimizador {
         }
 
         if (medirTiempo) {
-            bitacora.add(algoritmo + " tardó " + (System.nanoTime() - inicio) + " ns");
+            registrarTiempo(algoritmo, inicio);
         }
         if (guardarCsv) {
-            try (FileWriter fw = new FileWriter("resultados.csv", true)) {
-                fw.write(algoritmo + "," + Arrays.stream(seleccion).mapToObj(String::valueOf)
-                        .collect(Collectors.joining(";")) + "\n");
-            } catch (IOException e) {
-                throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
-            }
+            escribirCsv(algoritmo, seleccion);
         }
         return seleccion;
+    }
+
+    private static void validarEntradas(String algoritmo, int[] pesos, int[] valores, int capacidad) {
+        if (algoritmo == null || pesos == null || valores == null)
+            throw new IllegalArgumentException("algoritmo, pesos y valores no pueden ser null");
+        if (pesos.length != valores.length)
+            throw new IllegalArgumentException("pesos y valores deben tener la misma longitud");
+        if (capacidad < 0)
+            throw new IllegalArgumentException("La capacidad no puede ser negativa: " + capacidad);
+        for (int i = 0; i < pesos.length; i++)
+            if (pesos[i] <= 0 || valores[i] < 0)
+                throw new IllegalArgumentException(
+                        "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
+    }
+
+    private static void registrarTiempo(String algoritmo, long inicio) {
+        bitacora.add(algoritmo + " tardó " + (System.nanoTime() - inicio) + " ns");
+    }
+
+    private static void escribirCsv(String algoritmo, int[] seleccion) {
+        try (FileWriter fw = new FileWriter("resultados.csv", true)) {
+            fw.write(algoritmo + "," + Arrays.stream(seleccion).mapToObj(String::valueOf)
+                    .collect(Collectors.joining(";")) + "\n");
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
+        }
     }
 
     private int[] resolverVoraz(int[] pesos, int[] valores, int capacidad) {
