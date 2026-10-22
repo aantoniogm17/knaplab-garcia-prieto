@@ -1,0 +1,56 @@
+package mx.tecnm.knaplab.algoritmos;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import mx.tecnm.knaplab.KnapLabException;
+import mx.tecnm.knaplab.Solver;
+
+/**
+ * Registro que crea solvers por nombre (Factory Method).
+ *
+ * <p>Cada nombre se asocia a una fábrica; agregar un algoritmo nuevo solo requiere registrarlo,
+ * sin editar ningún {@code if} ni {@code switch}. Cada llamada a {@link #crear} devuelve una
+ * instancia nueva.
+ */
+public final class RegistroSolvers {
+
+    private final Map<String, Supplier<? extends Solver>> fabricas = new LinkedHashMap<>();
+
+    /** Registro con los algoritmos de KnapLab: "voraz", "pd" y "fb". */
+    public static RegistroSolvers predeterminado() {
+        return new RegistroSolvers()
+                .registrar("voraz", Voraz::new)
+                .registrar("pd", ProgramacionDinamica::new)
+                .registrar("fb", FuerzaBruta::new);
+    }
+
+    /** Asocia {@code nombre} con su fábrica; un nombre no se puede registrar dos veces. */
+    public RegistroSolvers registrar(String nombre, Supplier<? extends Solver> fabrica) {
+        Objects.requireNonNull(nombre, "nombre");
+        Objects.requireNonNull(fabrica, "fabrica");
+        if (fabricas.putIfAbsent(nombre, fabrica) != null) {
+            throw new IllegalArgumentException("Ya existe un solver registrado como: " + nombre);
+        }
+        return this;
+    }
+
+    /** Crea el solver registrado con {@code nombre}; lanza {@link KnapLabException} si no existe. */
+    public Solver crear(String nombre) {
+        Supplier<? extends Solver> fabrica = fabricas.get(nombre);
+        if (fabrica == null) {
+            throw new KnapLabException("Solver desconocido: " + nombre + "; disponibles: " + nombres());
+        }
+        return fabrica.get();
+    }
+
+    /** Nombres registrados, en orden de registro. */
+    public Set<String> nombres() {
+        return Collections.unmodifiableSet(new LinkedHashSet<>(fabricas.keySet()));
+    }
+}
