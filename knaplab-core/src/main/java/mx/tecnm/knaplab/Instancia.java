@@ -34,6 +34,16 @@ public record Instancia(int capacidad, List<Articulo> articulos) {
         return articulos.size();
     }
 
+    /** Pesos de los artículos indexados por {@code id}; cada llamada devuelve un arreglo nuevo. */
+    public int[] pesos() {
+        return articulos.stream().mapToInt(Articulo::peso).toArray();
+    }
+
+    /** Valores de los artículos indexados por {@code id}; cada llamada devuelve un arreglo nuevo. */
+    public int[] valores() {
+        return articulos.stream().mapToInt(Articulo::valor).toArray();
+    }
+
     public static Builder builder() {
         return new Builder();
     }

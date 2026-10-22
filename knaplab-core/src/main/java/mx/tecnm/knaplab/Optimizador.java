@@ -9,6 +9,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import mx.tecnm.knaplab.algoritmos.FuerzaBruta;
+import mx.tecnm.knaplab.algoritmos.ProgramacionDinamica;
+import mx.tecnm.knaplab.algoritmos.Voraz;
+
 public class Optimizador {
 
     private static final List<String> bitacora = Collections.synchronizedList(new ArrayList<>());
@@ -27,11 +31,11 @@ public class Optimizador {
         Solucion solucion;
 
         if (algoritmo.equals("VORAZ")) {
-            solucion = resolverVoraz(instancia);
+            solucion = new Voraz().resolver(instancia);
         } else if (algoritmo.equals("DINAMICA")) {
-            solucion = resolverDinamica(instancia);
+            solucion = new ProgramacionDinamica().resolver(instancia);
         } else if (algoritmo.equals("FUERZA_BRUTA")) {
-            solucion = resolverFuerzaBruta(instancia);
+            solucion = new FuerzaBruta().resolver(instancia);
         } else {
             throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
@@ -76,68 +80,5 @@ public class Optimizador {
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo escribir resultados.csv", e);
         }
-    }
-
-    private static int[] pesos(Instancia instancia) {
-        return instancia.articulos().stream().mapToInt(Articulo::peso).toArray();
-    }
-
-    private static int[] valores(Instancia instancia) {
-        return instancia.articulos().stream().mapToInt(Articulo::valor).toArray();
-    }
-
-    private Solucion resolverVoraz(Instancia instancia) {
-        int[] pesos = pesos(instancia);
-        int[] valores = valores(instancia);
-        int n = pesos.length;
-        int[] seleccion = new int[n];
-        Integer[] idx = new Integer[n];
-        for (int i = 0; i < n; i++) idx[i] = i;
-        Arrays.sort(idx, (a, b) -> Double.compare(
-                (double) valores[b] / pesos[b], (double) valores[a] / pesos[a]));
-        int restante = instancia.capacidad();
-        for (int i : idx) {
-            if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
-        }
-        return Solucion.deSeleccion(instancia, seleccion);
-    }
-
-    private Solucion resolverDinamica(Instancia instancia) {
-        int[] pesos = pesos(instancia);
-        int[] valores = valores(instancia);
-        int capacidad = instancia.capacidad();
-        int n = pesos.length;
-        int[] seleccion = new int[n];
-        long[][] dp = new long[n + 1][capacidad + 1];
-        for (int i = 1; i <= n; i++)
-            for (int w = 0; w <= capacidad; w++) {
-                dp[i][w] = dp[i - 1][w];
-                if (pesos[i - 1] <= w)
-                    dp[i][w] = Math.max(dp[i][w], dp[i - 1][w - pesos[i - 1]] + valores[i - 1]);
-            }
-        for (int i = n, w = capacidad; i > 0; i--)
-            if (dp[i][w] != dp[i - 1][w]) { seleccion[i - 1] = 1; w -= pesos[i - 1]; }
-        return Solucion.deSeleccion(instancia, seleccion);
-    }
-
-    private Solucion resolverFuerzaBruta(Instancia instancia) {
-        int[] pesos = pesos(instancia);
-        int[] valores = valores(instancia);
-        int capacidad = instancia.capacidad();
-        int n = pesos.length;
-        int[] seleccion = new int[n];
-        if (n > 20)
-            throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
-        long mejor = -1;
-        for (long m = 0; m < (1L << n); m++) {
-            long p = 0, v = 0;
-            for (int i = 0; i < n; i++)
-                if ((m & (1L << i)) != 0) { p += pesos[i]; v += valores[i]; }
-            if (p <= capacidad && v > mejor) {
-                mejor = v;
-                for (int i = 0; i < n; i++) seleccion[i] = (int) ((m >> i) & 1);
-            }
-        }
-        return Solucion.deSeleccion(instancia, seleccion);
     }
 }
