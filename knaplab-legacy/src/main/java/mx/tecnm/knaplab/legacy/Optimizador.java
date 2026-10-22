@@ -12,6 +12,16 @@ public class Optimizador {
 
     public int[] resolver(String algoritmo, int[] pesos, int[] valores, int capacidad,
                           boolean guardarCsv, boolean medirTiempo) {
+        if (algoritmo == null || pesos == null || valores == null)
+            throw new IllegalArgumentException("algoritmo, pesos y valores no pueden ser null");
+        if (pesos.length != valores.length)
+            throw new IllegalArgumentException("pesos y valores deben tener la misma longitud");
+        if (capacidad < 0)
+            throw new IllegalArgumentException("La capacidad no puede ser negativa: " + capacidad);
+        for (int i = 0; i < pesos.length; i++)
+            if (pesos[i] <= 0 || valores[i] < 0)
+                throw new IllegalArgumentException(
+                        "Artículo " + i + " inválido: el peso debe ser > 0 y el valor >= 0");
         long inicio = System.nanoTime();
         int n = pesos.length;
         int[] seleccion = new int[n];
@@ -49,7 +59,7 @@ public class Optimizador {
                 }
             }
         } else {
-            throw new RuntimeException("Algoritmo desconocido: " + algoritmo);
+            throw new IllegalArgumentException("Algoritmo desconocido: " + algoritmo);
         }
 
         if (medirTiempo) {
