@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 
 import mx.tecnm.knaplab.KnapLabException;
 import mx.tecnm.knaplab.Solver;
+import mx.tecnm.knaplab.externo.AdaptadorSolverExterno;
 
 /**
  * Registro que crea solvers por nombre (Factory Method).
@@ -22,12 +23,14 @@ public final class RegistroSolvers {
 
     private final Map<String, Supplier<? extends Solver>> fabricas = new LinkedHashMap<>();
 
-    /** Registro con los algoritmos de KnapLab: "voraz", "pd" y "fb". */
+    /** Registro con los algoritmos de KnapLab: "voraz", "pd", "rp", "fb" y "externo". */
     public static RegistroSolvers predeterminado() {
         return new RegistroSolvers()
                 .registrar("voraz", Voraz::new)
                 .registrar("pd", ProgramacionDinamica::new)
-                .registrar("fb", FuerzaBruta::new);
+                .registrar("rp", RamificacionPoda::new)
+                .registrar("fb", FuerzaBruta::new)
+                .registrar("externo", AdaptadorSolverExterno::new);
     }
 
     /** Asocia {@code nombre} con su fábrica; un nombre no se puede registrar dos veces. */

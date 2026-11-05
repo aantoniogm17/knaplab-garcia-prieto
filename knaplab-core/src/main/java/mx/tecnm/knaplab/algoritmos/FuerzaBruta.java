@@ -1,11 +1,19 @@
 package mx.tecnm.knaplab.algoritmos;
 
 import mx.tecnm.knaplab.Instancia;
+import mx.tecnm.knaplab.KnapLabException;
 import mx.tecnm.knaplab.Solucion;
 import mx.tecnm.knaplab.Solver;
 
-/** Fuerza bruta: enumera los 2^n subconjuntos. Solo oráculo de pruebas; rechaza n > 20. */
+/**
+ * Fuerza bruta: enumera los 2^n subconjuntos. Solo oráculo de pruebas.
+ *
+ * <p>Tiempo O(n 2^n); espacio O(n). Lanza {@link KnapLabException} si n supera {@link #MAX_ARTICULOS}.
+ */
 public class FuerzaBruta implements Solver {
+
+    /** Número máximo de artículos que admite. */
+    public static final int MAX_ARTICULOS = 20;
 
     @Override
     public String nombre() {
@@ -19,8 +27,8 @@ public class FuerzaBruta implements Solver {
         int capacidad = instancia.capacidad();
         int n = pesos.length;
         int[] seleccion = new int[n];
-        if (n > 20)
-            throw new IllegalArgumentException("FUERZA_BRUTA admite a lo más 20 artículos: n = " + n);
+        if (n > MAX_ARTICULOS)
+            throw new KnapLabException("La fuerza bruta admite a lo más " + MAX_ARTICULOS + " artículos: n = " + n);
         long mejor = -1;
         for (long m = 0; m < (1L << n); m++) {
             long p = 0, v = 0;

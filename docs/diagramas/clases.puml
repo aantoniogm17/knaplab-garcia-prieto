@@ -1,0 +1,153 @@
+@startuml clases
+title KnapLab: diagrama de clases
+hide empty members
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #E8F1FB
+  BorderColor #2F5D8C
+}
+
+package "mx.tecnm.knaplab (API mínima)" as api {
+  class Articulo <<record>> {
+    +id: int
+    +peso: int
+    +valor: int
+  }
+  class Instancia <<record>> {
+    +capacidad: int
+    +articulos: List<Articulo>
+    +n(): int
+    +pesos(): int[]
+    +valores(): int[]
+    +{static} builder(): Builder
+  }
+  class "Instancia.Builder" as Builder {
+    +capacidad(int): Builder
+    +agregar(peso: int, valor: int): Builder
+    +build(): Instancia
+  }
+  class Solucion <<record>> {
+    +seleccionados: List<Integer>
+    +valor: long
+    +peso: long
+    +{static} deSeleccion(Instancia, int[]): Solucion
+  }
+  interface Solver {
+    +resolver(Instancia): Solucion
+    +nombre(): String
+  }
+  class KnapLabException {
+  }
+}
+
+package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos {
+  class Voraz
+  class ProgramacionDinamica
+  class FuerzaBruta
+  class RamificacionPoda {
+    +explorar(Instancia): Resultado
+    +agregarObservador(ObservadorBusqueda)
+  }
+  class "RamificacionPoda.Resultado" as Resultado <<record>> {
+    +solucion: Solucion
+    +nodosExplorados: long
+  }
+  class "RamificacionPoda.Busqueda" as Busqueda
+  class RegistroSolvers {
+    +{static} predeterminado(): RegistroSolvers
+    +registrar(String, Supplier<Solver>): RegistroSolvers
+    +crear(String): Solver
+    +nombres(): Set<String>
+  }
+}
+
+package "mx.tecnm.knaplab.observador (Observer)" as observador {
+  interface ObservadorBusqueda {
+    +notificar(EventoBusqueda)
+  }
+  interface EventoBusqueda <<sealed>>
+  class MejorSolucionEncontrada <<record>>
+  class NodosExplorados <<record>>
+}
+
+package "mx.tecnm.knaplab.decoradores (Decorator)" as decoradores {
+  abstract class DecoradorSolver {
+    #interno: Solver
+  }
+  class DecoradorTiempo
+  class DecoradorBitacora
+  class DecoradorCache
+}
+
+package "mx.tecnm.knaplab.externo (Adapter)" as externo {
+  class AdaptadorSolverExterno
+  class SolverExternoILP {
+    +optimize(Map<String, Object>): double[]
+  }
+}
+
+package "mx.tecnm.knaplab.instancias" as instancias {
+  enum ClaseInstancia {
+    NC
+    DC
+    FC
+    SS
+  }
+  class Generador {
+    +{static} generar(n, R, clase, semilla): Instancia
+  }
+  class ArchivoInstancias {
+    +{static} leer(Path): Instancia
+    +{static} escribir(Instancia, Path)
+    +{static} conjuntoDelArticulo(): List<Parametros>
+  }
+  class "ArchivoInstancias.Parametros" as Parametros <<record>>
+}
+
+Instancia "1" *-- "1..*" Articulo
+Instancia +-- Builder
+Builder ..> Instancia : crea
+Solver ..> Instancia
+Solver ..> Solucion
+RuntimeException <|-- KnapLabException
+
+Solver <|.. Voraz
+Solver <|.. ProgramacionDinamica
+Solver <|.. FuerzaBruta
+Solver <|.. RamificacionPoda
+Solver <|.. AdaptadorSolverExterno
+Solver <|.. DecoradorSolver
+
+RegistroSolvers ..> Solver : crea
+RegistroSolvers ..> KnapLabException
+
+RamificacionPoda +-- Resultado
+RamificacionPoda +-- Busqueda
+Busqueda --> Voraz : solución inicial
+RamificacionPoda o--> "0..*" ObservadorBusqueda
+ObservadorBusqueda ..> EventoBusqueda
+EventoBusqueda <|.. MejorSolucionEncontrada
+EventoBusqueda <|.. NodosExplorados
+
+DecoradorSolver o--> "1" Solver
+DecoradorSolver <|-- DecoradorTiempo
+DecoradorSolver <|-- DecoradorBitacora
+DecoradorSolver <|-- DecoradorCache
+
+AdaptadorSolverExterno --> SolverExternoILP
+AdaptadorSolverExterno ..> KnapLabException
+
+Generador ..> ClaseInstancia
+Generador ..> Instancia : crea
+ArchivoInstancias ..> Instancia
+ArchivoInstancias +-- Parametros
+Parametros ..> Generador
+Parametros --> ClaseInstancia
+
+@enduml

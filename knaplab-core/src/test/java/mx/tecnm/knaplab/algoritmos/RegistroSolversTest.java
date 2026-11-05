@@ -17,9 +17,9 @@ import mx.tecnm.knaplab.Solver;
 class RegistroSolversTest {
 
     @Test
-    void elRegistroPredeterminadoCreaLosTresAlgoritmos() {
+    void elRegistroPredeterminadoCreaTodosLosAlgoritmos() {
         RegistroSolvers registro = RegistroSolvers.predeterminado();
-        assertEquals(Set.of("voraz", "pd", "fb"), registro.nombres());
+        assertEquals(Set.of("voraz", "pd", "rp", "fb", "externo"), registro.nombres());
         for (String nombre : registro.nombres()) {
             assertEquals(nombre, registro.crear(nombre).nombre());
         }
