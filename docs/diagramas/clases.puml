@@ -1,5 +1,5 @@
 @startuml clases
-title KnapLab: diagrama de clases (clases implementadas y planeadas para la Parte C)
+title KnapLab: diagrama de clases
 hide empty members
 skinparam shadowing false
 skinparam linetype ortho
@@ -9,12 +9,9 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam defaultFontName Arial
 skinparam class {
-  BackgroundColor<<planeada>> #FFF4CC
-  BorderColor<<planeada>> #B8860B
   BackgroundColor #E8F1FB
   BorderColor #2F5D8C
 }
-hide <<planeada>> stereotype
 
 package "mx.tecnm.knaplab (API mínima)" as api {
   class Articulo <<record>> {
@@ -53,10 +50,15 @@ package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos 
   class Voraz
   class ProgramacionDinamica
   class FuerzaBruta
-  class RamificacionPoda <<planeada>> {
+  class RamificacionPoda {
     +explorar(Instancia): Resultado
     +agregarObservador(ObservadorBusqueda)
   }
+  class "RamificacionPoda.Resultado" as Resultado <<record>> {
+    +solucion: Solucion
+    +nodosExplorados: long
+  }
+  class "RamificacionPoda.Busqueda" as Busqueda
   class RegistroSolvers {
     +{static} predeterminado(): RegistroSolvers
     +registrar(String, Supplier<Solver>): RegistroSolvers
@@ -66,26 +68,26 @@ package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos 
 }
 
 package "mx.tecnm.knaplab.observador (Observer)" as observador {
-  interface ObservadorBusqueda <<planeada>> {
+  interface ObservadorBusqueda {
     +notificar(EventoBusqueda)
   }
-  interface EventoBusqueda <<planeada>> <<sealed>>
-  class MejorSolucionEncontrada <<planeada>> <<record>>
-  class NodosExplorados <<planeada>> <<record>>
+  interface EventoBusqueda <<sealed>>
+  class MejorSolucionEncontrada <<record>>
+  class NodosExplorados <<record>>
 }
 
 package "mx.tecnm.knaplab.decoradores (Decorator)" as decoradores {
-  abstract class DecoradorSolver <<planeada>> {
+  abstract class DecoradorSolver {
     #interno: Solver
   }
-  class DecoradorTiempo <<planeada>>
-  class DecoradorBitacora <<planeada>>
-  class DecoradorCache <<planeada>>
+  class DecoradorTiempo
+  class DecoradorBitacora
+  class DecoradorCache
 }
 
 package "mx.tecnm.knaplab.externo (Adapter)" as externo {
-  class AdaptadorSolverExterno <<planeada>>
-  class SolverExternoILP <<planeada>> {
+  class AdaptadorSolverExterno
+  class SolverExternoILP {
     +optimize(Map<String, Object>): double[]
   }
 }
@@ -125,7 +127,9 @@ Solver <|.. DecoradorSolver
 RegistroSolvers ..> Solver : crea
 RegistroSolvers ..> KnapLabException
 
-RamificacionPoda --> Voraz : solución inicial
+RamificacionPoda +-- Resultado
+RamificacionPoda +-- Busqueda
+Busqueda --> Voraz : solución inicial
 RamificacionPoda o--> "0..*" ObservadorBusqueda
 ObservadorBusqueda ..> EventoBusqueda
 EventoBusqueda <|.. MejorSolucionEncontrada
@@ -146,8 +150,4 @@ ArchivoInstancias +-- Parametros
 Parametros ..> Generador
 Parametros --> ClaseInstancia
 
-legend right
-  Azul: clase ya implementada
-  Amarillo: planeada para la Parte C
-endlegend
 @enduml

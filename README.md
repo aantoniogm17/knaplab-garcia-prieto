@@ -39,8 +39,7 @@ generarlo con sus parámetros produce la misma instancia.
 
 ## Clases y roles
 
-El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`). Las clases marcadas como
-*planeada* todavía no existen; se agregan en la Parte C.
+El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).
 
 ### API mínima (`mx.tecnm.knaplab`)
 
@@ -60,10 +59,10 @@ El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`). Las cl
 | `Voraz` | Estrategia `"voraz"`: toma artículos por razón valor/peso descendente. Rápida, no siempre óptima. |
 | `ProgramacionDinamica` | Estrategia `"pd"`: tabla completa de (n+1)×(C+1). Exacta. |
 | `FuerzaBruta` | Estrategia `"fb"`: prueba todos los subconjuntos. Solo oráculo de pruebas, con n <= 20. |
-| `RamificacionPoda` (planeada) | Estrategia `"rp"`: búsqueda en profundidad con poda por cota de Dantzig. Exacta; reporta los nodos explorados y avisa a sus observadores. |
+| `RamificacionPoda` | Estrategia `"rp"`: búsqueda en profundidad con poda por cota de Dantzig. Exacta; reporta los nodos explorados y avisa a sus observadores. |
 | `RegistroSolvers` | Patrón **Factory Method**: crea solvers por nombre, sin `if` ni `switch`. |
 
-### Observer (`mx.tecnm.knaplab.observador`, planeado)
+### Observer (`mx.tecnm.knaplab.observador`)
 
 | Clase | Rol |
 |---|---|
@@ -72,7 +71,7 @@ El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`). Las cl
 | `MejorSolucionEncontrada` | Evento: la búsqueda encontró una solución mejor que la anterior. |
 | `NodosExplorados` | Evento de progreso: se emite cada 10 000 nodos explorados. |
 
-### Decorator (`mx.tecnm.knaplab.decoradores`, planeado)
+### Decorator (`mx.tecnm.knaplab.decoradores`)
 
 Cada decorador implementa `Solver` y envuelve a otro `Solver`, de modo que pueden anidarse en cualquier orden.
 
@@ -83,7 +82,7 @@ Cada decorador implementa `Solver` y envuelve a otro `Solver`, de modo que puede
 | `DecoradorBitacora` | Registra cada llamada en una bitácora. |
 | `DecoradorCache` | Guarda la solución por instancia; si se repite la instancia, no vuelve a calcularla. |
 
-### Adapter (`mx.tecnm.knaplab.externo`, planeado)
+### Adapter (`mx.tecnm.knaplab.externo`)
 
 | Clase | Rol |
 |---|---|
