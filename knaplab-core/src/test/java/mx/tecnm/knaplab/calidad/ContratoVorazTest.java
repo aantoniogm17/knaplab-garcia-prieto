@@ -6,7 +6,7 @@ import mx.tecnm.knaplab.algoritmos.Voraz;
 class ContratoVorazTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         return new Voraz();
     }
 }

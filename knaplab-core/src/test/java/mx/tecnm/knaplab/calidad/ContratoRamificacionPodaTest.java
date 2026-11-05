@@ -6,7 +6,7 @@ import mx.tecnm.knaplab.algoritmos.RamificacionPoda;
 class ContratoRamificacionPodaTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         return new RamificacionPoda();
     }
 }

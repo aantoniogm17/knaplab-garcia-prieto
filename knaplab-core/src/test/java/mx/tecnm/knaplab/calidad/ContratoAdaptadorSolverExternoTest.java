@@ -6,7 +6,7 @@ import mx.tecnm.knaplab.externo.AdaptadorSolverExterno;
 class ContratoAdaptadorSolverExternoTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         return new AdaptadorSolverExterno();
     }
 }

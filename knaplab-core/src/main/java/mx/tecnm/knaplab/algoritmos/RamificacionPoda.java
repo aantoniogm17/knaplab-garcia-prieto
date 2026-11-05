@@ -1,18 +1,19 @@
 package mx.tecnm.knaplab.algoritmos;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import mx.tecnm.knaplab.Articulo;
+import mx.tecnm.knaplab.EventoBusqueda;
 import mx.tecnm.knaplab.Instancia;
+import mx.tecnm.knaplab.NuevaIncumbente;
+import mx.tecnm.knaplab.ObservadorBusqueda;
+import mx.tecnm.knaplab.Progreso;
 import mx.tecnm.knaplab.Solucion;
 import mx.tecnm.knaplab.Solver;
-import mx.tecnm.knaplab.observador.EventoBusqueda;
-import mx.tecnm.knaplab.observador.MejorSolucionEncontrada;
-import mx.tecnm.knaplab.observador.NodosExplorados;
-import mx.tecnm.knaplab.observador.ObservadorBusqueda;
 
 /**
  * Ramificación y poda: búsqueda en profundidad sobre los artículos ordenados por razón valor/peso,
@@ -22,23 +23,36 @@ import mx.tecnm.knaplab.observador.ObservadorBusqueda;
  * <p>Tiempo O(n 2^n) en el peor caso, porque cada nodo calcula la cota en O(n), aunque la poda
  * suele explorar muchos menos nodos; espacio O(n).
  *
- * <p>Avisa a sus observadores al encontrar una solución mejor que el incumbente y cada
- * {@link #INTERVALO_NODOS} nodos. El solver no guarda estado de una búsqueda entre llamadas: los
- * observadores son su configuración y cada búsqueda usa sus propias variables.
+ * <p>Sus campos solo guardan configuración: todo lo que cambia durante una llamada vive en un objeto
+ * {@link Busqueda} nuevo, por lo que un mismo objeto puede usarse desde varios hilos a la vez. Avisa
+ * a sus observadores al mejorar la incumbente y cada {@code intervaloProgreso} nodos.
  */
 public class RamificacionPoda implements Solver {
 
-    /** Cada cuántos nodos explorados se emite un evento {@link NodosExplorados}. */
-    public static final long INTERVALO_NODOS = 10_000;
+    /** Cada cuántos nodos explorados se emite un evento {@link Progreso} por omisión. */
+    public static final int INTERVALO_NODOS = 10_000;
 
     private final List<ObservadorBusqueda> observadores = new CopyOnWriteArrayList<>();
+    private final int intervaloProgreso;
+
+    public RamificacionPoda() {
+        this(INTERVALO_NODOS);
+    }
+
+    /** @param intervaloProgreso cada cuántos nodos se emite un evento {@link Progreso} */
+    public RamificacionPoda(int intervaloProgreso) {
+        if (intervaloProgreso <= 0) {
+            throw new IllegalArgumentException("El intervalo debe ser positivo: " + intervaloProgreso);
+        }
+        this.intervaloProgreso = intervaloProgreso;
+    }
 
     /** Solución encontrada y número de nodos que visitó la búsqueda. */
     public record Resultado(Solucion solucion, long nodosExplorados) {
     }
 
-    public void agregarObservador(ObservadorBusqueda observador) {
-        observadores.add(Objects.requireNonNull(observador, "observador"));
+    public void suscribir(ObservadorBusqueda o) {
+        observadores.add(Objects.requireNonNull(o, "observador"));
     }
 
     @Override
@@ -53,44 +67,49 @@ public class RamificacionPoda implements Solver {
 
     /** Resuelve la instancia y reporta los nodos explorados. */
     public Resultado explorar(Instancia instancia) {
-        Busqueda busqueda = new Busqueda(instancia, observadores);
+        Articulo[] ordenados = instancia.articulos().toArray(new Articulo[0]);
+        Arrays.sort(ordenados, CriteriosVoraz.POR_RAZON);
+        Busqueda busqueda = new Busqueda(ordenados, instancia.capacidad());
+        busqueda.partirDe(new Voraz().resolver(instancia));
         busqueda.explorar(0, 0, 0);
         return new Resultado(Solucion.deSeleccion(instancia, busqueda.mejorSeleccion), busqueda.nodos);
     }
 
-    /** Estado de una sola búsqueda. */
-    private static final class Busqueda {
+    /**
+     * Estado de una sola llamada: la incumbente, la selección actual y el contador de nodos. Es una
+     * clase interna, y no anidada estática, porque publica sus eventos directamente en la lista de
+     * observadores y usa el intervalo del objeto externo.
+     */
+    private final class Busqueda {
 
-        private final int capacidad;
         private final Articulo[] articulos;
-        private final List<ObservadorBusqueda> observadores;
+        private final int capacidad;
         private final boolean[] enCurso;
         private final int[] mejorSeleccion;
         private long mejorValor;
         private long nodos;
 
-        Busqueda(Instancia instancia, List<ObservadorBusqueda> observadores) {
-            this.observadores = observadores;
-            capacidad = instancia.capacidad();
-            articulos = instancia.articulos().toArray(new Articulo[0]);
-            // Comparación exacta en long: a/b > c/d equivale a a·d > c·b. El orden es estable.
-            Arrays.sort(articulos, (a, b) -> Long.compare(
-                    (long) b.valor() * a.peso(), (long) a.valor() * b.peso()));
-            enCurso = new boolean[articulos.length];
-            mejorSeleccion = new int[articulos.length];
-            Solucion voraz = new Voraz().resolver(instancia);
-            voraz.seleccionados().forEach(id -> mejorSeleccion[id] = 1);
-            mejorValor = voraz.valor();
+        Busqueda(Articulo[] articulosOrdenados, int capacidad) {
+            this.articulos = articulosOrdenados;
+            this.capacidad = capacidad;
+            this.enCurso = new boolean[articulosOrdenados.length];
+            this.mejorSeleccion = new int[articulosOrdenados.length];
+        }
+
+        /** Toma una solución ya conocida como incumbente inicial; no la publica como mejora. */
+        void partirDe(Solucion inicial) {
+            inicial.seleccionados().forEach(id -> mejorSeleccion[id] = 1);
+            mejorValor = inicial.valor();
         }
 
         void explorar(int i, long peso, long valor) {
             nodos++;
-            if (nodos % INTERVALO_NODOS == 0) {
-                avisar(new NodosExplorados(nodos));
+            if (nodos % intervaloProgreso == 0) {
+                publicar(new Progreso(nodos));
             }
             if (valor > mejorValor) {
                 guardarMejor(valor);
-                avisar(new MejorSolucionEncontrada(valor, nodos));
+                publicar(new NuevaIncumbente(valor, idsDeLaMejor()));
             }
             if (i == articulos.length || cotaDantzig(i, peso, valor) <= mejorValor) {
                 return;
@@ -103,7 +122,7 @@ public class RamificacionPoda implements Solver {
             explorar(i + 1, peso, valor);
         }
 
-        private void avisar(EventoBusqueda evento) {
+        private void publicar(EventoBusqueda evento) {
             for (ObservadorBusqueda observador : observadores) {
                 observador.notificar(evento);
             }
@@ -125,6 +144,17 @@ public class RamificacionPoda implements Solver {
                 cota += articulos[j].valor();
             }
             return cota;
+        }
+
+        /** Identificadores de la mejor selección, en orden ascendente. */
+        private List<Integer> idsDeLaMejor() {
+            List<Integer> ids = new ArrayList<>();
+            for (int id = 0; id < mejorSeleccion.length; id++) {
+                if (mejorSeleccion[id] == 1) {
+                    ids.add(id);
+                }
+            }
+            return List.copyOf(ids);
         }
 
         private void guardarMejor(long valor) {

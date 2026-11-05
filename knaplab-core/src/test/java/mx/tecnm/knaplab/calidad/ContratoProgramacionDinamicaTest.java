@@ -6,7 +6,7 @@ import mx.tecnm.knaplab.algoritmos.ProgramacionDinamica;
 class ContratoProgramacionDinamicaTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         return new ProgramacionDinamica();
     }
 }

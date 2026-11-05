@@ -1,14 +1,17 @@
 package mx.tecnm.knaplab.algoritmos;
 
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Objects;
 
+import mx.tecnm.knaplab.Articulo;
 import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.Solucion;
 import mx.tecnm.knaplab.Solver;
 
 /**
- * Algoritmo voraz: ordena por razón valor/peso descendente, con empates resueltos por menor
- * índice, y toma cada artículo que quepa.
+ * Algoritmo voraz: ordena los artículos con su criterio y toma cada uno que quepa. El criterio es
+ * un parámetro (patrón Strategy en una interfaz funcional); por omisión, {@link CriteriosVoraz#POR_RAZON}.
  *
  * <p>Tiempo O(n log n) por el ordenamiento; espacio O(n).
  *
@@ -18,25 +21,34 @@ import mx.tecnm.knaplab.Solver;
  */
 public class Voraz implements Solver {
 
+    private final String nombre;
+    private final Comparator<Articulo> criterio;
+
+    public Voraz() {
+        this("voraz", CriteriosVoraz.POR_RAZON);
+    }
+
+    public Voraz(String nombre, Comparator<Articulo> criterio) {
+        this.nombre = Objects.requireNonNull(nombre, "nombre");
+        this.criterio = Objects.requireNonNull(criterio, "criterio");
+    }
+
     @Override
     public String nombre() {
-        return "voraz";
+        return nombre;
     }
 
     @Override
     public Solucion resolver(Instancia instancia) {
-        int[] pesos = instancia.pesos();
-        int[] valores = instancia.valores();
-        int n = pesos.length;
-        int[] seleccion = new int[n];
-        Integer[] idx = new Integer[n];
-        for (int i = 0; i < n; i++) idx[i] = i;
-        // Arrays.sort con objetos es estable: los empates conservan el menor índice primero.
-        Arrays.sort(idx, (a, b) -> Double.compare(
-                (double) valores[b] / pesos[b], (double) valores[a] / pesos[a]));
+        Articulo[] ordenados = instancia.articulos().toArray(new Articulo[0]);
+        Arrays.sort(ordenados, criterio);
+        int[] seleccion = new int[ordenados.length];
         int restante = instancia.capacidad();
-        for (int i : idx) {
-            if (pesos[i] <= restante) { seleccion[i] = 1; restante -= pesos[i]; }
+        for (Articulo articulo : ordenados) {
+            if (articulo.peso() <= restante) {
+                seleccion[articulo.id()] = 1;
+                restante -= articulo.peso();
+            }
         }
         return Solucion.deSeleccion(instancia, seleccion);
     }
