@@ -68,9 +68,7 @@ public class RamificacionPoda implements Solver {
     /** Resuelve la instancia y reporta los nodos explorados. */
     public Resultado explorar(Instancia instancia) {
         Articulo[] ordenados = instancia.articulos().toArray(new Articulo[0]);
-        // Comparación exacta en long: a/b > c/d equivale a a·d > c·b. El orden es estable.
-        Arrays.sort(ordenados, (a, b) -> Long.compare(
-                (long) b.valor() * a.peso(), (long) a.valor() * b.peso()));
+        Arrays.sort(ordenados, CriteriosVoraz.POR_RAZON);
         Busqueda busqueda = new Busqueda(ordenados, instancia.capacidad());
         busqueda.partirDe(new Voraz().resolver(instancia));
         busqueda.explorar(0, 0, 0);

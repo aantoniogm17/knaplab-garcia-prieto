@@ -19,7 +19,7 @@ class RegistroSolversTest {
     @Test
     void elRegistroPredeterminadoCreaTodosLosAlgoritmos() {
         RegistroSolvers registro = RegistroSolvers.predeterminado();
-        assertEquals(Set.of("voraz", "pd", "rp", "fb", "externo"), registro.nombres());
+        assertEquals(Set.of("voraz", "voraz-valor", "voraz-peso", "pd", "rp", "fb", "externo"), registro.nombres());
         for (String nombre : registro.nombres()) {
             assertEquals(nombre, registro.crear(nombre).nombre());
         }
