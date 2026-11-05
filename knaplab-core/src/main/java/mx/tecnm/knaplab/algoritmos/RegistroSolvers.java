@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -43,6 +44,22 @@ public final class RegistroSolvers {
             throw new IllegalArgumentException("Ya existe un solver registrado como: " + nombre);
         }
         return this;
+    }
+
+    /**
+     * Registra por su {@code nombre()} cada {@link Solver} que {@link ServiceLoader} encuentre en el
+     * classpath, sin que el núcleo lo conozca al compilar.
+     *
+     * @throws KnapLabException si el nombre de un plugin ya existe
+     */
+    public void cargarPlugins() {
+        ServiceLoader.load(Solver.class).stream().forEach(proveedor -> {
+            String nombre = proveedor.get().nombre();
+            if (fabricas.containsKey(nombre)) {
+                throw new KnapLabException("Ya existe un solver registrado como: " + nombre);
+            }
+            fabricas.put(nombre, proveedor::get);
+        });
     }
 
     /** Crea el solver registrado con {@code nombre}; lanza {@link KnapLabException} si no existe. */
