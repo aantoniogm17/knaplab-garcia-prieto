@@ -82,6 +82,14 @@ bash correr-exp1.sh                                 # escribe resultados/exp1-E1
 Cada CSV se escribe al terminar su comando; `resultados/bitacora-exp1.txt` registra el inicio y el fin de
 cada uno. La máquina usada está descrita en `resultados/maquina.txt`.
 
+El análisis produce las tablas y la figura en `analisis/` y decide las hipótesis:
+
+```bash
+python -m pip install -r analisis/requirements.txt
+python analisis/exp1.py          # tablas, figura y decisión de H1 y H2
+python analisis/exp1_capas.py    # cada capa frente a directo y PD por n y clase
+```
+
 La comparación de los criterios del voraz se genera con:
 
 ```bash
