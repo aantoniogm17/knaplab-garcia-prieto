@@ -1,0 +1,16 @@
+"Benchmark","Mode","Threads","Samples","Score","Score Error (99.9%)","Unit","Param: instancia","Param: tipos"
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,17.386964,1.184466,"us/op",NC_n200_r1000_s1.csv,1
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,21.020758,0.679612,"us/op",NC_n200_r1000_s1.csv,2
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,26.028843,0.392153,"us/op",NC_n200_r1000_s1.csv,4
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,16.704444,0.260372,"us/op",NC_n200_r1000_s2.csv,1
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,19.205349,0.326542,"us/op",NC_n200_r1000_s2.csv,2
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,26.989681,0.884752,"us/op",NC_n200_r1000_s2.csv,4
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,17.021518,0.320760,"us/op",NC_n200_r1000_s3.csv,1
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,20.228512,0.413454,"us/op",NC_n200_r1000_s3.csv,2
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,26.660134,0.341754,"us/op",NC_n200_r1000_s3.csv,4
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,16.683411,0.316337,"us/op",NC_n200_r1000_s4.csv,1
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,18.448852,0.605482,"us/op",NC_n200_r1000_s4.csv,2
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,25.544457,0.977365,"us/op",NC_n200_r1000_s4.csv,4
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,18.609712,0.462035,"us/op",NC_n200_r1000_s5.csv,1
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,19.585305,0.760272,"us/op",NC_n200_r1000_s5.csv,2
+"mx.tecnm.knaplab.bench.Experimento1B.resolver","avgt",1,30,26.225233,0.602735,"us/op",NC_n200_r1000_s5.csv,4

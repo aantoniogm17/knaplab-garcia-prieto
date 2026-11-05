@@ -1,0 +1,8 @@
+=== E1a: inicio 2026-11-05 02:16:29
+=== E1a: fin 2026-11-05 04:05:31, código de salida 0
+=== E1b: inicio 2026-11-05 04:05:31
+=== E1b: fin 2026-11-05 04:17:54, código de salida 0
+=== E1c: inicio 2026-11-05 04:17:54
+=== E1c: fin 2026-11-05 04:48:50, código de salida 0
+=== E1d: inicio 2026-11-05 04:48:51
+=== E1d: fin 2026-11-05 06:38:23, código de salida 0

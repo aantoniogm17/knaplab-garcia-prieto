@@ -1,0 +1,5 @@
+clase,n,legado_us_promedio,mediana_pct,minimo_pct,maximo_pct,instancias,diferencia_real
+FC,n200,19429.9,1.48,0.8,2.21,5,4
+FC,n50,997.8,0.32,-1.45,0.48,5,2
+NC,n200,18288.4,0.73,0.45,3.33,5,2
+NC,n50,1072.3,0.19,-5.76,0.41,5,2
