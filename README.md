@@ -11,6 +11,8 @@ Biblioteca en Java 21 para el problema de la mochila 0/1 (Práctica U1 — Patro
 
 - JDK 21
 - Maven 3.9+
+- Para las métricas: [CK](https://github.com/mauricioaniche/ck), compilado desde su código fuente, porque la versión 0.7.0 de Maven Central ignora los `record`
+- Para los diagramas: [PlantUML](https://plantuml.com) y Graphviz
 
 ## Comandos
 
@@ -18,6 +20,32 @@ Biblioteca en Java 21 para el problema de la mochila 0/1 (Práctica U1 — Patro
 mvn verify                       # compilar, probar y generar cobertura
 mvn -pl knaplab-core -am test    # solo pruebas de knaplab-core
 ```
+
+`mvn verify` tarda alrededor de un minuto y medio, sobre todo por la fuerza bruta en las pruebas de
+las 1000 instancias. El reporte de cobertura queda en `knaplab-core/target/site/jacoco/index.html`.
+
+Métricas de diseño, donde `ck.jar` es el archivo `*-jar-with-dependencies.jar` de CK:
+
+```bash
+java -jar ck.jar knaplab-legacy/src/main/java false 0 false docs/metricas/legacy/
+java -jar ck.jar knaplab-core/src/main/java false 0 false docs/metricas/core/
+```
+
+Diagramas, que producen los PNG junto a cada archivo `.puml`:
+
+```bash
+java -jar plantuml.jar -charset UTF-8 -tpng docs/diagramas/clases.puml docs/diagramas/secuencia.puml
+```
+
+## Pruebas
+
+| Pruebas | Qué comprueban |
+|---|---|
+| `OptimizadorCaracterizacionTest`, `OptimizadorDefectosTest` | Comportamiento y defectos corregidos del código legado (B3 y B2) |
+| `CaracterizacionTest` | Las mismas 30 pruebas de caracterización, sobre la API de KnapLab (B4) |
+| `ContratoSolverTest` y sus subclases | Reglas de la API para cada implementación de `Solver` en 1000 instancias (C4) |
+| `OptimalidadTest` | `pd`, `rp` y `externo` igualan a la fuerza bruta; `voraz` no la supera (C4) |
+| `EquivalenciaLegadoTest` | El legado y KnapLab dan el mismo valor en 1000 instancias (C4) |
 
 ## Instancias de prueba
 
@@ -30,7 +58,7 @@ Para volver a generarlas, desde la carpeta raíz del proyecto:
 
 ```bash
 mvn -pl knaplab-core -am compile
-java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ArchivoInstancias instancias
+java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ConjuntoInstancias instancias
 ```
 
 La generación es determinista: la misma semilla produce siempre la misma instancia. La prueba
@@ -95,5 +123,6 @@ Cada decorador implementa `Solver` y envuelve a otro `Solver`, de modo que puede
 |---|---|
 | `ClaseInstancia` | Las cuatro clases de Pisinger: NC, DC, FC y SS. |
 | `Generador` | Crea instancias reproducibles a partir de n, R, clase y semilla. |
-| `ArchivoInstancias` | Lee y escribe instancias en CSV; genera el conjunto fijo de 320 instancias. |
+| `ArchivoInstancias` | Lee y escribe instancias en CSV. |
+| `ConjuntoInstancias` | Define y genera el conjunto fijo de 320 instancias. |
 | `ArchivoInstancias.Parametros` | Los parámetros de una instancia, recuperables desde el nombre de su archivo. |

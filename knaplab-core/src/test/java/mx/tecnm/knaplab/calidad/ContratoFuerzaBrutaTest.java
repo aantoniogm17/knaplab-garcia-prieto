@@ -1,0 +1,12 @@
+package mx.tecnm.knaplab.calidad;
+
+import mx.tecnm.knaplab.Solver;
+import mx.tecnm.knaplab.algoritmos.FuerzaBruta;
+
+class ContratoFuerzaBrutaTest extends ContratoSolverTest {
+
+    @Override
+    Solver crear() {
+        return new FuerzaBruta();
+    }
+}

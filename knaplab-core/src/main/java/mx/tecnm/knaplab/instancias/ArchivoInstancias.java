@@ -5,7 +5,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -101,44 +100,5 @@ public final class ArchivoInstancias {
             throw new IllegalArgumentException(origen + ": línea inválida \"" + linea + "\"");
         }
         return new int[] {Integer.parseInt(campos[0]), Integer.parseInt(campos[1])};
-    }
-
-    /** Conjunto fijo del artículo: n en {20, 50, 100, 200}, R en {100, 1000}, 4 clases, semillas 1 a 10. */
-    public static List<Parametros> conjuntoDelArticulo() {
-        List<Parametros> conjunto = new ArrayList<>();
-        for (ClaseInstancia clase : ClaseInstancia.values()) {
-            for (int n : new int[] {20, 50, 100, 200}) {
-                for (int R : new int[] {100, 1000}) {
-                    for (long semilla = 1; semilla <= 10; semilla++) {
-                        conjunto.add(new Parametros(clase, n, R, semilla));
-                    }
-                }
-            }
-        }
-        return conjunto;
-    }
-
-    /** Genera el conjunto fijo del artículo en {@code carpeta}; devuelve cuántos archivos escribió. */
-    public static int generarConjuntoDelArticulo(Path carpeta) {
-        try {
-            Files.createDirectories(carpeta);
-        } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo crear " + carpeta, e);
-        }
-        List<Parametros> conjunto = conjuntoDelArticulo();
-        for (Parametros p : conjunto) {
-            escribir(p.generar(), carpeta.resolve(p.nombreArchivo()));
-        }
-        return conjunto.size();
-    }
-
-    /**
-     * Genera el conjunto fijo del artículo. Uso, desde la carpeta raíz del proyecto:
-     * {@code java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ArchivoInstancias instancias}.
-     */
-    public static void main(String[] args) {
-        Path carpeta = Path.of(args.length > 0 ? args[0] : "instancias");
-        int total = generarConjuntoDelArticulo(carpeta);
-        System.out.println("Se generaron " + total + " instancias en " + carpeta.toAbsolutePath());
     }
 }

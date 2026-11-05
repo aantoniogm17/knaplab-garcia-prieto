@@ -5,12 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import mx.tecnm.knaplab.instancias.ArchivoInstancias.Parametros;
 
@@ -26,7 +28,7 @@ class ConjuntoInstanciasTest {
 
     @Test
     void estanLas320InstanciasConLosNombresCorrectos() throws IOException {
-        Set<String> esperados = ArchivoInstancias.conjuntoDelArticulo().stream()
+        Set<String> esperados = ConjuntoInstancias.delArticulo().stream()
                 .map(Parametros::nombreArchivo).collect(Collectors.toSet());
         assertEquals(esperados, nombresDeArchivosCsv());
     }
@@ -36,6 +38,21 @@ class ConjuntoInstanciasTest {
         for (Path archivo : archivosCsv()) {
             Parametros parametros = ArchivoInstancias.parametrosDe(archivo);
             assertEquals(parametros.generar(), ArchivoInstancias.leer(archivo), archivo.toString());
+        }
+    }
+
+    @Test
+    void elConjuntoTiene320ParametrosDistintos() {
+        List<Parametros> conjunto = ConjuntoInstancias.delArticulo();
+        assertEquals(320, conjunto.size());
+        assertEquals(320, new HashSet<>(conjunto).size());
+    }
+
+    @Test
+    void generarEscribe320Archivos(@TempDir Path carpeta) throws IOException {
+        assertEquals(320, ConjuntoInstancias.generar(carpeta));
+        try (Stream<Path> archivos = Files.list(carpeta)) {
+            assertEquals(320, archivos.count());
         }
     }
 

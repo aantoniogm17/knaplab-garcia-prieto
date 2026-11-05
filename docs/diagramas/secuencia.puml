@@ -1,0 +1,36 @@
+@startuml secuencia
+title KnapLab: llamada a resolver sobre dos decoradores anidados
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor Cliente
+participant "bitacora : DecoradorBitacora" as Bitacora
+participant "tiempo : DecoradorTiempo" as Tiempo
+participant "pd : ProgramacionDinamica" as PD
+participant "receptorNanos : LongConsumer" as Receptor
+participant "lineas : Consumer<String>" as Lineas
+
+note over Cliente, PD
+  Solver pd = new ProgramacionDinamica();
+  Solver tiempo = new DecoradorTiempo(pd, receptorNanos);
+  Solver bitacora = new DecoradorBitacora(tiempo, lineas);
+end note
+
+Cliente -> Bitacora : resolver(instancia)
+activate Bitacora
+Bitacora -> Tiempo : resolver(instancia)
+activate Tiempo
+Tiempo -> Tiempo : inicio = System.nanoTime()
+Tiempo -> PD : resolver(instancia)
+activate PD
+PD --> Tiempo : solucion
+deactivate PD
+Tiempo -> Receptor : accept(duración en ns)
+Tiempo --> Bitacora : solucion
+deactivate Tiempo
+Bitacora -> Lineas : accept("pd n=3 C=50 valor=220 peso=50")
+Bitacora --> Cliente : solucion
+deactivate Bitacora
+@enduml
