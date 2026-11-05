@@ -1,0 +1,153 @@
+@startuml clases
+title KnapLab: diagrama de clases (clases implementadas y planeadas para la Parte C)
+hide empty members
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor<<planeada>> #FFF4CC
+  BorderColor<<planeada>> #B8860B
+  BackgroundColor #E8F1FB
+  BorderColor #2F5D8C
+}
+hide <<planeada>> stereotype
+
+package "mx.tecnm.knaplab (API mínima)" as api {
+  class Articulo <<record>> {
+    +id: int
+    +peso: int
+    +valor: int
+  }
+  class Instancia <<record>> {
+    +capacidad: int
+    +articulos: List<Articulo>
+    +n(): int
+    +pesos(): int[]
+    +valores(): int[]
+    +{static} builder(): Builder
+  }
+  class "Instancia.Builder" as Builder {
+    +capacidad(int): Builder
+    +agregar(peso: int, valor: int): Builder
+    +build(): Instancia
+  }
+  class Solucion <<record>> {
+    +seleccionados: List<Integer>
+    +valor: long
+    +peso: long
+    +{static} deSeleccion(Instancia, int[]): Solucion
+  }
+  interface Solver {
+    +resolver(Instancia): Solucion
+    +nombre(): String
+  }
+  class KnapLabException {
+  }
+}
+
+package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos {
+  class Voraz
+  class ProgramacionDinamica
+  class FuerzaBruta
+  class RamificacionPoda <<planeada>> {
+    +nodosExplorados(): long
+    +agregarObservador(ObservadorBusqueda)
+  }
+  class RegistroSolvers {
+    +{static} predeterminado(): RegistroSolvers
+    +registrar(String, Supplier<Solver>): RegistroSolvers
+    +crear(String): Solver
+    +nombres(): Set<String>
+  }
+}
+
+package "mx.tecnm.knaplab.observador (Observer)" as observador {
+  interface ObservadorBusqueda <<planeada>> {
+    +notificar(EventoBusqueda)
+  }
+  interface EventoBusqueda <<planeada>> <<sealed>>
+  class MejorSolucionEncontrada <<planeada>> <<record>>
+  class NodosExplorados <<planeada>> <<record>>
+}
+
+package "mx.tecnm.knaplab.decoradores (Decorator)" as decoradores {
+  abstract class DecoradorSolver <<planeada>> {
+    #interno: Solver
+  }
+  class DecoradorTiempo <<planeada>>
+  class DecoradorBitacora <<planeada>>
+  class DecoradorCache <<planeada>>
+}
+
+package "mx.tecnm.knaplab.externo (Adapter)" as externo {
+  class AdaptadorSolverExterno <<planeada>>
+  class SolverExternoILP <<planeada>> {
+    +optimize(Map<String, Object>): double[]
+  }
+}
+
+package "mx.tecnm.knaplab.instancias" as instancias {
+  enum ClaseInstancia {
+    NC
+    DC
+    FC
+    SS
+  }
+  class Generador {
+    +{static} generar(n, R, clase, semilla): Instancia
+  }
+  class ArchivoInstancias {
+    +{static} leer(Path): Instancia
+    +{static} escribir(Instancia, Path)
+    +{static} conjuntoDelArticulo(): List<Parametros>
+  }
+  class "ArchivoInstancias.Parametros" as Parametros <<record>>
+}
+
+Instancia "1" *-- "1..*" Articulo
+Instancia +-- Builder
+Builder ..> Instancia : crea
+Solver ..> Instancia
+Solver ..> Solucion
+RuntimeException <|-- KnapLabException
+
+Solver <|.. Voraz
+Solver <|.. ProgramacionDinamica
+Solver <|.. FuerzaBruta
+Solver <|.. RamificacionPoda
+Solver <|.. AdaptadorSolverExterno
+Solver <|.. DecoradorSolver
+
+RegistroSolvers ..> Solver : crea
+RegistroSolvers ..> KnapLabException
+
+RamificacionPoda --> Voraz : solución inicial
+RamificacionPoda o--> "0..*" ObservadorBusqueda
+ObservadorBusqueda ..> EventoBusqueda
+EventoBusqueda <|.. MejorSolucionEncontrada
+EventoBusqueda <|.. NodosExplorados
+
+DecoradorSolver o--> "1" Solver
+DecoradorSolver <|-- DecoradorTiempo
+DecoradorSolver <|-- DecoradorBitacora
+DecoradorSolver <|-- DecoradorCache
+
+AdaptadorSolverExterno --> SolverExternoILP
+AdaptadorSolverExterno ..> KnapLabException
+
+Generador ..> ClaseInstancia
+Generador ..> Instancia : crea
+ArchivoInstancias ..> Instancia
+ArchivoInstancias +-- Parametros
+Parametros ..> Generador
+Parametros --> ClaseInstancia
+
+legend right
+  Azul: clase ya implementada
+  Amarillo: planeada para la Parte C
+endlegend
+@enduml
