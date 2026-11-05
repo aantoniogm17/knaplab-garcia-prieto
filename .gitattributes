@@ -1,2 +1,3 @@
 # Las instancias se guardan siempre con fin de línea LF, en cualquier sistema operativo
 instancias/*.csv text eol=lf
+resultados/*.csv text eol=lf
