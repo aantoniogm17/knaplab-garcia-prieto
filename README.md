@@ -67,6 +67,27 @@ La generación es determinista: la misma semilla produce siempre la misma instan
 `ConjuntoInstanciasTest` comprueba que los 320 archivos existen y que leer cada uno y volver a
 generarlo con sus parámetros produce la misma instancia.
 
+## Experimento 1
+
+Los benchmarks de JMH están en `knaplab-bench`. La corrida completa tarda unas 5 horas y debe hacerse
+en una sola computadora, conectada a la corriente, sin suspensión y sin otros programas abiertos.
+Desde la raíz del repositorio, en Git Bash o Linux:
+
+```bash
+mvn -DskipTests package
+java -jar knaplab-bench/target/benchmarks.jar -l    # lista los benchmarks
+bash correr-exp1.sh                                 # escribe resultados/exp1-E1a.csv a exp1-E1d.csv
+```
+
+Cada CSV se escribe al terminar su comando; `resultados/bitacora-exp1.txt` registra el inicio y el fin de
+cada uno. La máquina usada está descrita en `resultados/maquina.txt`.
+
+La comparación de los criterios del voraz se genera con:
+
+```bash
+java -cp knaplab-bench/target/benchmarks.jar mx.tecnm.knaplab.bench.ComparaCriterios
+```
+
 ## Clases y roles
 
 El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).

@@ -1,0 +1,13 @@
+Experimento 1 y Experimento 2: una sola computadora de escritorio, conectada a la corriente.
+
+Tarjeta madre: ASUSTeK COMPUTER INC. PRIME H310M-E
+Procesador: Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz
+Nucleos fisicos: 4
+Nucleos logicos: 4
+Memoria RAM: 16 GB
+Sistema operativo: Microsoft Windows 11 Pro 10.0.26200
+
+java -version:
+openjdk version "21.0.12.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)
