@@ -54,7 +54,7 @@ package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos 
   class ProgramacionDinamica
   class FuerzaBruta
   class RamificacionPoda <<planeada>> {
-    +nodosExplorados(): long
+    +explorar(Instancia): Resultado
     +agregarObservador(ObservadorBusqueda)
   }
   class RegistroSolvers {
