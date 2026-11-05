@@ -1,18 +1,19 @@
 package mx.tecnm.knaplab.algoritmos;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import mx.tecnm.knaplab.Articulo;
+import mx.tecnm.knaplab.EventoBusqueda;
 import mx.tecnm.knaplab.Instancia;
+import mx.tecnm.knaplab.NuevaIncumbente;
+import mx.tecnm.knaplab.ObservadorBusqueda;
+import mx.tecnm.knaplab.Progreso;
 import mx.tecnm.knaplab.Solucion;
 import mx.tecnm.knaplab.Solver;
-import mx.tecnm.knaplab.observador.EventoBusqueda;
-import mx.tecnm.knaplab.observador.MejorSolucionEncontrada;
-import mx.tecnm.knaplab.observador.NodosExplorados;
-import mx.tecnm.knaplab.observador.ObservadorBusqueda;
 
 /**
  * Ramificación y poda: búsqueda en profundidad sobre los artículos ordenados por razón valor/peso,
@@ -28,7 +29,7 @@ import mx.tecnm.knaplab.observador.ObservadorBusqueda;
  */
 public class RamificacionPoda implements Solver {
 
-    /** Cada cuántos nodos explorados se emite un evento {@link NodosExplorados}. */
+    /** Cada cuántos nodos explorados se emite un evento {@link Progreso}. */
     public static final long INTERVALO_NODOS = 10_000;
 
     private final List<ObservadorBusqueda> observadores = new CopyOnWriteArrayList<>();
@@ -37,8 +38,8 @@ public class RamificacionPoda implements Solver {
     public record Resultado(Solucion solucion, long nodosExplorados) {
     }
 
-    public void agregarObservador(ObservadorBusqueda observador) {
-        observadores.add(Objects.requireNonNull(observador, "observador"));
+    public void suscribir(ObservadorBusqueda o) {
+        observadores.add(Objects.requireNonNull(o, "observador"));
     }
 
     @Override
@@ -86,11 +87,11 @@ public class RamificacionPoda implements Solver {
         void explorar(int i, long peso, long valor) {
             nodos++;
             if (nodos % INTERVALO_NODOS == 0) {
-                avisar(new NodosExplorados(nodos));
+                avisar(new Progreso(nodos));
             }
             if (valor > mejorValor) {
                 guardarMejor(valor);
-                avisar(new MejorSolucionEncontrada(valor, nodos));
+                avisar(new NuevaIncumbente(valor, idsDeLaMejor()));
             }
             if (i == articulos.length || cotaDantzig(i, peso, valor) <= mejorValor) {
                 return;
@@ -125,6 +126,17 @@ public class RamificacionPoda implements Solver {
                 cota += articulos[j].valor();
             }
             return cota;
+        }
+
+        /** Identificadores de la mejor selección, en orden ascendente. */
+        private List<Integer> idsDeLaMejor() {
+            List<Integer> ids = new ArrayList<>();
+            for (int id = 0; id < mejorSeleccion.length; id++) {
+                if (mejorSeleccion[id] == 1) {
+                    ids.add(id);
+                }
+            }
+            return List.copyOf(ids);
         }
 
         private void guardarMejor(long valor) {

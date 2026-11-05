@@ -1,4 +1,4 @@
-package mx.tecnm.knaplab.observador;
+package mx.tecnm.knaplab;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,7 +9,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.algoritmos.RamificacionPoda;
 import mx.tecnm.knaplab.instancias.ClaseInstancia;
 import mx.tecnm.knaplab.instancias.Generador;
@@ -34,12 +33,12 @@ class ObservadorBusquedaTest {
                 .agregar(10, 60).agregar(20, 100).agregar(30, 120).build();
         List<EventoBusqueda> eventos = new ArrayList<>();
         RamificacionPoda rp = new RamificacionPoda();
-        rp.agregarObservador(eventos::add);
+        rp.suscribir(eventos::add);
 
         rp.resolver(instancia);
 
-        assertEquals(List.of(180L, 220L),
-                eventos.stream().map(e -> ((MejorSolucionEncontrada) e).valor()).toList());
+        assertEquals(List.of(new NuevaIncumbente(180, List.of(0, 2)), new NuevaIncumbente(220, List.of(1, 2))),
+                eventos);
     }
 
     @Test
@@ -47,7 +46,7 @@ class ObservadorBusquedaTest {
         Instancia instancia = Instancia.builder().capacidad(100).agregar(3, 7).agregar(4, 8).build();
         List<EventoBusqueda> eventos = new ArrayList<>();
         RamificacionPoda rp = new RamificacionPoda();
-        rp.agregarObservador(eventos::add);
+        rp.suscribir(eventos::add);
 
         rp.resolver(instancia);
 
@@ -59,10 +58,10 @@ class ObservadorBusquedaTest {
         Instancia instancia = instanciaDificil();
         List<Long> avisos = new ArrayList<>();
         RamificacionPoda rp = new RamificacionPoda();
-        rp.agregarObservador(evento -> {
+        rp.suscribir(evento -> {
             switch (evento) {
-                case NodosExplorados n -> avisos.add(n.nodos());
-                case MejorSolucionEncontrada m -> { }
+                case Progreso p -> avisos.add(p.nodos());
+                case NuevaIncumbente i -> { }
             }
         });
 
@@ -79,8 +78,8 @@ class ObservadorBusquedaTest {
         Instancia instancia = instanciaDificil();
         List<Long> valores = new ArrayList<>();
         RamificacionPoda rp = new RamificacionPoda();
-        rp.agregarObservador(evento -> {
-            if (evento instanceof MejorSolucionEncontrada m) {
+        rp.suscribir(evento -> {
+            if (evento instanceof NuevaIncumbente m) {
                 valores.add(m.valor());
             }
         });
@@ -100,8 +99,8 @@ class ObservadorBusquedaTest {
         List<EventoBusqueda> uno = new ArrayList<>();
         List<EventoBusqueda> dos = new ArrayList<>();
         RamificacionPoda rp = new RamificacionPoda();
-        rp.agregarObservador(uno::add);
-        rp.agregarObservador(dos::add);
+        rp.suscribir(uno::add);
+        rp.suscribir(dos::add);
 
         rp.resolver(instancia);
 
@@ -113,12 +112,12 @@ class ObservadorBusquedaTest {
     void losObservadoresNoAlteranElResultado() {
         Instancia instancia = instanciaDificil();
         RamificacionPoda observada = new RamificacionPoda();
-        observada.agregarObservador(evento -> { });
+        observada.suscribir(evento -> { });
         assertEquals(new RamificacionPoda().explorar(instancia), observada.explorar(instancia));
     }
 
     @Test
     void rechazaUnObservadorNulo() {
-        assertThrows(NullPointerException.class, () -> new RamificacionPoda().agregarObservador(null));
+        assertThrows(NullPointerException.class, () -> new RamificacionPoda().suscribir(null));
     }
 }

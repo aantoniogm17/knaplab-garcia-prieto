@@ -14,10 +14,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-import mx.tecnm.knaplab.observador.EventoBusqueda;
-import mx.tecnm.knaplab.observador.MejorSolucionEncontrada;
-import mx.tecnm.knaplab.observador.NodosExplorados;
-
 /** Requisitos de la Parte C3 sobre las características del lenguaje. */
 class CaracteristicasLenguajeTest {
 
@@ -50,7 +46,7 @@ class CaracteristicasLenguajeTest {
         assertTrue(EventoBusqueda.class.isSealed());
         Set<Class<?>> permitidos = Stream.of(EventoBusqueda.class.getPermittedSubclasses())
                 .collect(Collectors.toSet());
-        assertEquals(Set.of(MejorSolucionEncontrada.class, NodosExplorados.class), permitidos);
+        assertEquals(Set.of(NuevaIncumbente.class, Progreso.class), permitidos);
     }
 
     @Test

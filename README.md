@@ -6,6 +6,8 @@ Biblioteca en Java 21 para el problema de la mochila 0/1 (Práctica U1 — Patro
 
 - `knaplab-legacy`: clase monolítica `Optimizador` (grupo de control).
 - `knaplab-core`: KnapLab, versión con patrones (`mx.tecnm.knaplab`).
+- `knaplab-plugins`: algoritmos que el núcleo no conoce, cargados con `ServiceLoader`.
+- `knaplab-bench`: benchmarks de JMH del Experimento 1.
 
 ## Requisitos
 
@@ -90,14 +92,14 @@ El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).
 | `RamificacionPoda` | Estrategia `"rp"`: búsqueda en profundidad con poda por cota de Dantzig. Exacta; reporta los nodos explorados y avisa a sus observadores. |
 | `RegistroSolvers` | Patrón **Factory Method**: crea solvers por nombre, sin `if` ni `switch`. |
 
-### Observer (`mx.tecnm.knaplab.observador`)
+### Observer (`mx.tecnm.knaplab`)
 
 | Clase | Rol |
 |---|---|
 | `ObservadorBusqueda` | Quien quiere seguir el avance de la ramificación y poda; recibe cada evento. |
 | `EventoBusqueda` | Interfaz `sealed`: conjunto cerrado de eventos posibles. |
-| `MejorSolucionEncontrada` | Evento: la búsqueda encontró una solución mejor que la anterior. |
-| `NodosExplorados` | Evento de progreso: se emite cada 10 000 nodos explorados. |
+| `NuevaIncumbente` | Evento: la búsqueda encontró una solución mejor que la anterior; lleva su valor y sus `id`. |
+| `Progreso` | Evento de progreso: se emite cada 10 000 nodos explorados, con el total acumulado. |
 
 ### Decorator (`mx.tecnm.knaplab.decoradores`)
 
