@@ -109,7 +109,8 @@ def figura(resumen, destino):
         eje.set_xticks(list(posiciones), grupo["variante"], rotation=20)
         eje.set_title(f"{nombre} (base: {EXPERIMENTOS[nombre][3]})")
         eje.set_ylabel("Sobrecosto (%)")
-    fig.savefig(destino)
+    # Sin fecha de creación, para que regenerar la figura no cambie el archivo.
+    fig.savefig(destino, metadata={"CreationDate": None})
     plt.close(fig)
 
 
