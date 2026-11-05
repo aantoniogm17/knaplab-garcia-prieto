@@ -105,7 +105,10 @@ package "mx.tecnm.knaplab.instancias" as instancias {
   class ArchivoInstancias {
     +{static} leer(Path): Instancia
     +{static} escribir(Instancia, Path)
-    +{static} conjuntoDelArticulo(): List<Parametros>
+  }
+  class ConjuntoInstancias {
+    +{static} delArticulo(): List<Parametros>
+    +{static} generar(Path): int
   }
   class "ArchivoInstancias.Parametros" as Parametros <<record>>
 }
@@ -147,6 +150,8 @@ Generador ..> ClaseInstancia
 Generador ..> Instancia : crea
 ArchivoInstancias ..> Instancia
 ArchivoInstancias +-- Parametros
+ConjuntoInstancias ..> ArchivoInstancias
+ConjuntoInstancias ..> Parametros
 Parametros ..> Generador
 Parametros --> ClaseInstancia
 

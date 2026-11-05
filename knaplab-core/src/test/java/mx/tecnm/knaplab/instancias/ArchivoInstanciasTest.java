@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -73,20 +72,5 @@ class ArchivoInstanciasTest {
         Path archivo = carpeta.resolve("campos.csv");
         Files.writeString(archivo, "1,15\n10,60,7\n");
         assertThrows(IllegalArgumentException.class, () -> ArchivoInstancias.leer(archivo));
-    }
-
-    @Test
-    void elConjuntoDelArticuloTiene320ParametrosDistintos() {
-        List<Parametros> conjunto = ArchivoInstancias.conjuntoDelArticulo();
-        assertEquals(320, conjunto.size());
-        assertEquals(320, new HashSet<>(conjunto).size());
-    }
-
-    @Test
-    void generarElConjuntoEscribe320Archivos() throws IOException {
-        assertEquals(320, ArchivoInstancias.generarConjuntoDelArticulo(carpeta));
-        try (var archivos = Files.list(carpeta)) {
-            assertEquals(320, archivos.count());
-        }
     }
 }

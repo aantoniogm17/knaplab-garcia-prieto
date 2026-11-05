@@ -30,7 +30,7 @@ Para volver a generarlas, desde la carpeta raíz del proyecto:
 
 ```bash
 mvn -pl knaplab-core -am compile
-java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ArchivoInstancias instancias
+java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ConjuntoInstancias instancias
 ```
 
 La generación es determinista: la misma semilla produce siempre la misma instancia. La prueba
@@ -95,5 +95,6 @@ Cada decorador implementa `Solver` y envuelve a otro `Solver`, de modo que puede
 |---|---|
 | `ClaseInstancia` | Las cuatro clases de Pisinger: NC, DC, FC y SS. |
 | `Generador` | Crea instancias reproducibles a partir de n, R, clase y semilla. |
-| `ArchivoInstancias` | Lee y escribe instancias en CSV; genera el conjunto fijo de 320 instancias. |
+| `ArchivoInstancias` | Lee y escribe instancias en CSV. |
+| `ConjuntoInstancias` | Define y genera el conjunto fijo de 320 instancias. |
 | `ArchivoInstancias.Parametros` | Los parámetros de una instancia, recuperables desde el nombre de su archivo. |
