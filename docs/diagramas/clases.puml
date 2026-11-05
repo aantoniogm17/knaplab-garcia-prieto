@@ -41,9 +41,12 @@ package "mx.tecnm.knaplab (API mínima, eventos y Observer)" as api {
   interface Solver {
     +resolver(Instancia): Solucion
     +nombre(): String
+    +resolverValidado(Instancia): Solucion
+    +{static} cronometrado(Solver): Solver
   }
   class KnapLabException {
   }
+  class ExportadorIncumbentesCsv
   interface ObservadorBusqueda {
     +notificar(EventoBusqueda)
   }
@@ -54,6 +57,11 @@ package "mx.tecnm.knaplab (API mínima, eventos y Observer)" as api {
 
 package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos {
   class Voraz
+  class CriteriosVoraz {
+    +{static} POR_RAZON: Comparator<Articulo>
+    +{static} POR_VALOR: Comparator<Articulo>
+    +{static} POR_PESO: Comparator<Articulo>
+  }
   class ProgramacionDinamica
   class FuerzaBruta
   class RamificacionPoda {
@@ -70,6 +78,7 @@ package "mx.tecnm.knaplab.algoritmos (Strategy y Factory Method)" as algoritmos 
     +registrar(String, Supplier<Solver>): RegistroSolvers
     +crear(String): Solver
     +nombres(): Set<String>
+    +cargarPlugins()
   }
 }
 
@@ -88,6 +97,10 @@ package "mx.tecnm.knaplab.externo (Adapter)" as externo {
   class SolverExternoILP {
     +optimize(Map<String, Object>): double[]
   }
+}
+
+package "mx.tecnm.knaplab.plugins (módulo knaplab-plugins)" as plugins {
+  class VorazMejorado
 }
 
 package "mx.tecnm.knaplab.instancias" as instancias {
@@ -133,6 +146,11 @@ RamificacionPoda +-- Busqueda
 Busqueda --> Voraz : solución inicial
 RamificacionPoda o--> "0..*" ObservadorBusqueda
 ObservadorBusqueda ..> EventoBusqueda
+ObservadorBusqueda <|.. ExportadorIncumbentesCsv
+Voraz --> CriteriosVoraz
+Solver <|.. VorazMejorado
+VorazMejorado --> Voraz
+RegistroSolvers ..> VorazMejorado : ServiceLoader
 EventoBusqueda <|.. NuevaIncumbente
 EventoBusqueda <|.. Progreso
 

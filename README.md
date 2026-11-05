@@ -86,11 +86,12 @@ El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).
 
 | Clase | Rol |
 |---|---|
-| `Voraz` | Estrategia `"voraz"`: toma artículos por razón valor/peso descendente. Rápida, no siempre óptima. |
+| `Voraz` | Estrategias `"voraz"`, `"voraz-valor"` y `"voraz-peso"`: ordena con un criterio y toma lo que quepa. Rápida, no siempre óptima. |
+| `CriteriosVoraz` | Los tres criterios de orden del voraz, como `Comparator`. |
 | `ProgramacionDinamica` | Estrategia `"pd"`: tabla completa de (n+1)×(C+1). Exacta. |
 | `FuerzaBruta` | Estrategia `"fb"`: prueba todos los subconjuntos. Solo oráculo de pruebas, con n <= 20. |
 | `RamificacionPoda` | Estrategia `"rp"`: búsqueda en profundidad con poda por cota de Dantzig. Exacta; reporta los nodos explorados y avisa a sus observadores. |
-| `RegistroSolvers` | Patrón **Factory Method**: crea solvers por nombre, sin `if` ni `switch`. |
+| `RegistroSolvers` | Patrón **Factory Method**: crea solvers por nombre, sin `if` ni `switch`; `cargarPlugins()` agrega los que encuentra `ServiceLoader`. |
 
 ### Observer (`mx.tecnm.knaplab`)
 
@@ -100,6 +101,7 @@ El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).
 | `EventoBusqueda` | Interfaz `sealed`: conjunto cerrado de eventos posibles. |
 | `NuevaIncumbente` | Evento: la búsqueda encontró una solución mejor que la anterior; lleva su valor y sus `id`. |
 | `Progreso` | Evento de progreso: se emite cada 10 000 nodos explorados, con el total acumulado. |
+| `ExportadorIncumbentesCsv` | Observador que escribe cada `NuevaIncumbente` en un CSV. |
 
 ### Decorator (`mx.tecnm.knaplab.decoradores`)
 
@@ -118,6 +120,12 @@ Cada decorador implementa `Solver` y envuelve a otro `Solver`, de modo que puede
 |---|---|
 | `SolverExternoILP` | Biblioteca de terceros del enunciado; no se modifica y su interfaz no es compatible con `Solver`. |
 | `AdaptadorSolverExterno` | Patrón **Adapter**, estrategia `"externo"`: traduce entre `Solver` y `SolverExternoILP`, incluidos sus errores. |
+
+### Plugins (módulo `knaplab-plugins`)
+
+| Clase | Rol |
+|---|---|
+| `VorazMejorado` | Estrategia `"voraz-mejorado"`: la mejor entre el voraz y el artículo de mayor valor que quepa. Garantiza la mitad del óptimo. El núcleo no la conoce: la encuentra `ServiceLoader`. |
 
 ### Instancias (`mx.tecnm.knaplab.instancias`)
 
