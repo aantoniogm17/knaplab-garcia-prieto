@@ -22,11 +22,12 @@ public final class RegistroSolvers {
 
     private final Map<String, Supplier<? extends Solver>> fabricas = new LinkedHashMap<>();
 
-    /** Registro con los algoritmos de KnapLab: "voraz", "pd" y "fb". */
+    /** Registro con los algoritmos de KnapLab: "voraz", "pd", "rp" y "fb". */
     public static RegistroSolvers predeterminado() {
         return new RegistroSolvers()
                 .registrar("voraz", Voraz::new)
                 .registrar("pd", ProgramacionDinamica::new)
+                .registrar("rp", RamificacionPoda::new)
                 .registrar("fb", FuerzaBruta::new);
     }
 
