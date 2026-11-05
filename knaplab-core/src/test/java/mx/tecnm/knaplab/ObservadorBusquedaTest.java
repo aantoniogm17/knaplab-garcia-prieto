@@ -69,7 +69,7 @@ class ObservadorBusquedaTest {
 
         assertEquals(nodos / RamificacionPoda.INTERVALO_NODOS, avisos.size());
         for (int i = 0; i < avisos.size(); i++) {
-            assertEquals((i + 1) * RamificacionPoda.INTERVALO_NODOS, avisos.get(i));
+            assertEquals((i + 1L) * RamificacionPoda.INTERVALO_NODOS, avisos.get(i));
         }
     }
 
