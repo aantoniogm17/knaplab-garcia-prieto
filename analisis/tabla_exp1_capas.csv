@@ -1,0 +1,7 @@
+experimento,variante,base,mediana_pct,minimo_pct,maximo_pct,instancias,diferencia_real
+E1a-PD,t1,directo,0.08,-2.29,2.93,20,2
+E1a-PD,t2,directo,0.01,-2.67,3.53,20,2
+E1a-PD,t3,directo,0.19,-2.54,3.3,20,2
+E1d-PD,t1,directo,0.05,-0.12,2.85,20,0
+E1d-PD,t2,directo,0.02,-0.61,2.93,20,1
+E1d-PD,t3,directo,0.03,-0.57,5.8,20,2
