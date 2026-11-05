@@ -10,7 +10,7 @@ import mx.tecnm.knaplab.decoradores.DecoradorTiempo;
 class ContratoDecoradoresTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         Solver conTiempo = new DecoradorTiempo(new ProgramacionDinamica(), nanos -> { });
         Solver conBitacora = new DecoradorBitacora(conTiempo, linea -> { });
         return new DecoradorCache(conBitacora);

@@ -19,12 +19,12 @@ import mx.tecnm.knaplab.Solver;
  * a cualquier otra (principio de sustitución de Liskov). Cada implementación hereda esta clase y
  * solo indica cómo crearse.
  */
-abstract class ContratoSolverTest {
+public abstract class ContratoSolverTest {
 
-    abstract Solver crear();
+    public abstract Solver crear();
 
     @Test
-    void cumpleElContratoEnLasMilInstancias() {
+    public void cumpleElContratoEnLasMilInstancias() {
         Solver solver = crear();
         for (int i = 0; i < InstanciasPrueba.TODAS.size(); i++) {
             Instancia instancia = InstanciasPrueba.TODAS.get(i);
@@ -41,8 +41,9 @@ abstract class ContratoSolverTest {
     }
 
     @Test
-    void suNombreEsUnoDeLosDeLaApi() {
-        assertTrue(Set.of("voraz", "pd", "rp", "fb", "externo").contains(crear().nombre()));
+    public void suNombreEsUnoDeLosDeLaApi() {
+        assertTrue(Set.of("voraz", "pd", "rp", "fb", "externo",
+                "voraz-valor", "voraz-peso", "voraz-mejorado").contains(crear().nombre()));
     }
 
     private static void assertLosIdSonAscendentesUnicosYEnRango(Solucion solucion, Instancia instancia, String caso) {

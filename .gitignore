@@ -7,3 +7,5 @@ target/
 .project
 .settings/
 resultados.csv
+dependency-reduced-pom.xml
+__pycache__/

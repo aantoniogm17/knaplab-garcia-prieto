@@ -11,6 +11,8 @@
   <modules>
     <module>knaplab-legacy</module>
     <module>knaplab-core</module>
+    <module>knaplab-plugins</module>
+    <module>knaplab-bench</module>
   </modules>
 
   <properties>

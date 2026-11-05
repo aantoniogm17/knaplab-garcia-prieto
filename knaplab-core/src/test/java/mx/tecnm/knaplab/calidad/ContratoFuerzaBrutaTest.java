@@ -6,7 +6,7 @@ import mx.tecnm.knaplab.algoritmos.FuerzaBruta;
 class ContratoFuerzaBrutaTest extends ContratoSolverTest {
 
     @Override
-    Solver crear() {
+    public Solver crear() {
         return new FuerzaBruta();
     }
 }
