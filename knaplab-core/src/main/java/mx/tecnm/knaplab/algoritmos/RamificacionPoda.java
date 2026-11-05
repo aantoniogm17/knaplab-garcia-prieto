@@ -1,11 +1,18 @@
 package mx.tecnm.knaplab.algoritmos;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import mx.tecnm.knaplab.Articulo;
 import mx.tecnm.knaplab.Instancia;
 import mx.tecnm.knaplab.Solucion;
 import mx.tecnm.knaplab.Solver;
+import mx.tecnm.knaplab.observador.EventoBusqueda;
+import mx.tecnm.knaplab.observador.MejorSolucionEncontrada;
+import mx.tecnm.knaplab.observador.NodosExplorados;
+import mx.tecnm.knaplab.observador.ObservadorBusqueda;
 
 /**
  * Ramificación y poda: búsqueda en profundidad sobre los artículos ordenados por razón valor/peso,
@@ -14,12 +21,24 @@ import mx.tecnm.knaplab.Solver;
  *
  * <p>Tiempo O(n 2^n) en el peor caso, porque cada nodo calcula la cota en O(n), aunque la poda
  * suele explorar muchos menos nodos; espacio O(n).
- * La clase no guarda estado entre llamadas: cada búsqueda usa sus propias variables.
+ *
+ * <p>Avisa a sus observadores al encontrar una solución mejor que el incumbente y cada
+ * {@link #INTERVALO_NODOS} nodos. El solver no guarda estado de una búsqueda entre llamadas: los
+ * observadores son su configuración y cada búsqueda usa sus propias variables.
  */
 public class RamificacionPoda implements Solver {
 
+    /** Cada cuántos nodos explorados se emite un evento {@link NodosExplorados}. */
+    public static final long INTERVALO_NODOS = 10_000;
+
+    private final List<ObservadorBusqueda> observadores = new CopyOnWriteArrayList<>();
+
     /** Solución encontrada y número de nodos que visitó la búsqueda. */
     public record Resultado(Solucion solucion, long nodosExplorados) {
+    }
+
+    public void agregarObservador(ObservadorBusqueda observador) {
+        observadores.add(Objects.requireNonNull(observador, "observador"));
     }
 
     @Override
@@ -34,7 +53,7 @@ public class RamificacionPoda implements Solver {
 
     /** Resuelve la instancia y reporta los nodos explorados. */
     public Resultado explorar(Instancia instancia) {
-        Busqueda busqueda = new Busqueda(instancia);
+        Busqueda busqueda = new Busqueda(instancia, observadores);
         busqueda.explorar(0, 0, 0);
         return new Resultado(Solucion.deSeleccion(instancia, busqueda.mejorSeleccion), busqueda.nodos);
     }
@@ -44,12 +63,14 @@ public class RamificacionPoda implements Solver {
 
         private final int capacidad;
         private final Articulo[] articulos;
+        private final List<ObservadorBusqueda> observadores;
         private final boolean[] enCurso;
         private final int[] mejorSeleccion;
         private long mejorValor;
         private long nodos;
 
-        Busqueda(Instancia instancia) {
+        Busqueda(Instancia instancia, List<ObservadorBusqueda> observadores) {
+            this.observadores = observadores;
             capacidad = instancia.capacidad();
             articulos = instancia.articulos().toArray(new Articulo[0]);
             // Comparación exacta en long: a/b > c/d equivale a a·d > c·b. El orden es estable.
@@ -64,8 +85,12 @@ public class RamificacionPoda implements Solver {
 
         void explorar(int i, long peso, long valor) {
             nodos++;
+            if (nodos % INTERVALO_NODOS == 0) {
+                avisar(new NodosExplorados(nodos));
+            }
             if (valor > mejorValor) {
                 guardarMejor(valor);
+                avisar(new MejorSolucionEncontrada(valor, nodos));
             }
             if (i == articulos.length || cotaDantzig(i, peso, valor) <= mejorValor) {
                 return;
@@ -76,6 +101,12 @@ public class RamificacionPoda implements Solver {
                 enCurso[i] = false;
             }
             explorar(i + 1, peso, valor);
+        }
+
+        private void avisar(EventoBusqueda evento) {
+            for (ObservadorBusqueda observador : observadores) {
+                observador.notificar(evento);
+            }
         }
 
         /**
