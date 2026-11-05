@@ -12,7 +12,8 @@ import mx.tecnm.knaplab.Solver;
  * con la cota superior de la relajación fraccionaria (cota de Dantzig) y la solución voraz como
  * incumbente inicial.
  *
- * <p>Tiempo O(2^n) en el peor caso, aunque la poda suele explorar muchos menos nodos; espacio O(n).
+ * <p>Tiempo O(n 2^n) en el peor caso, porque cada nodo calcula la cota en O(n), aunque la poda
+ * suele explorar muchos menos nodos; espacio O(n).
  * La clase no guarda estado entre llamadas: cada búsqueda usa sus propias variables.
  */
 public class RamificacionPoda implements Solver {
