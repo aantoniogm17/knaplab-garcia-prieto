@@ -73,7 +73,7 @@ public final class Experimento2RyP {
                     if (r < 1) {
                         continue;
                     }
-                    String fila = String.format(Locale.ROOT, "%s,%s,%d,%d,%.1f,%s,%s,%s", nombre, variante, hilos, r,
+                    String fila = String.format(Locale.ROOT, "%s,%s,%d,%d,%.3f,%s,%s,%s", nombre, variante, hilos, r,
                             m.milisegundos(),
                             m.agotoLimite() ? "" : Long.toString(m.resultado().nodos()),
                             m.agotoLimite() ? "" : Long.toString(m.resultado().solucion().valor()),

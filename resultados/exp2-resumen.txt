@@ -1,0 +1,80 @@
+algoritmo   n clase variante  p  instancias  T_mediana_ms     S     E      e     A  agotaron  ejecuciones nota
+       PD 200    FC   legado  1           5        19.589   NaN   NaN    NaN 1.000         0            5     
+       PD 200    FC       pd  1           5        19.999   NaN   NaN    NaN 0.981         0            5     
+       PD 200    FC   pd-par  1           5        25.401 1.000 1.000    NaN 0.771         0            5     
+       PD 200    FC   pd-par  2           5        20.675 1.257 0.628 0.5915 0.971         0            5     
+       PD 200    FC   pd-par  4           5        15.179 1.690 0.422 0.4558 1.311         0            5     
+       PD 200    NC   legado  1           5        19.335   NaN   NaN    NaN 1.000         0            5     
+       PD 200    NC       pd  1           5        18.758   NaN   NaN    NaN 0.995         0            5     
+       PD 200    NC   pd-par  1           5        24.464 1.000 1.000    NaN 0.756         0            5     
+       PD 200    NC   pd-par  2           5        20.342 1.252 0.626 0.5970 0.947         0            5     
+       PD 200    NC   pd-par  4           5        15.248 1.618 0.404 0.4908 1.225         0            5     
+       PD 500    FC   legado  1           5       169.220   NaN   NaN    NaN 1.000         0            5     
+       PD 500    FC       pd  1           5       182.716   NaN   NaN    NaN 0.784         0            5     
+       PD 500    FC   pd-par  1           5       127.715 1.000 1.000    NaN 1.318         0            5     
+       PD 500    FC   pd-par  2           5        88.600 1.531 0.766 0.3060 1.937         0            5     
+       PD 500    FC   pd-par  4           5        60.888 2.108 0.527 0.2992 2.779         0            5     
+       PD 500    NC   legado  1           5       175.545   NaN   NaN    NaN 1.000         0            5     
+       PD 500    NC       pd  1           5       195.362   NaN   NaN    NaN 0.844         0            5     
+       PD 500    NC   pd-par  1           5       127.588 1.000 1.000    NaN 1.374         0            5     
+       PD 500    NC   pd-par  2           5        84.875 1.542 0.771 0.2969 2.061         0            5     
+       PD 500    NC   pd-par  4           5        59.232 2.160 0.540 0.2838 2.894         0            5     
+      RyP  50    DC       rp  1           5         0.097   NaN   NaN    NaN 1.000         0           50     
+      RyP  50    DC   rp-par  1           5         0.173 1.000 1.000    NaN 0.547         0           50     
+      RyP  50    DC   rp-par  2           5         0.179 0.966 0.483 1.0694 0.542         0           50     
+      RyP  50    DC   rp-par  4           5         0.178 0.969 0.242 1.0424 0.543         0           50     
+      RyP  50    FC       rp  1           5         0.489   NaN   NaN    NaN 1.000         0           50     
+      RyP  50    FC   rp-par  1           5         0.613 1.000 1.000    NaN 0.798         0           50     
+      RyP  50    FC   rp-par  2           5         0.716 0.943 0.471 1.1218 0.683         0           50     
+      RyP  50    FC   rp-par  4           5         0.901 0.965 0.241 1.0483 0.601         0           50     
+      RyP 100    DC       rp  1           5         0.114   NaN   NaN    NaN 1.000         0           50     
+      RyP 100    DC   rp-par  1           5         0.174 1.000 1.000    NaN 0.625         0           50     
+      RyP 100    DC   rp-par  2           5         0.168 1.024 0.512 0.9537 0.751         0           50     
+      RyP 100    DC   rp-par  4           5         0.168 1.030 0.257 0.9616 0.681         0           50     
+      RyP 100    FC       rp  1           5         0.240   NaN   NaN    NaN 1.000         0           50     
+      RyP 100    FC   rp-par  1           5         0.305 1.000 1.000    NaN 0.925         0           50     
+      RyP 100    FC   rp-par  2           5         0.268 0.990 0.495 1.0205 0.932         0           50     
+      RyP 100    FC   rp-par  4           5         0.268 1.006 0.251 0.9927 0.941         0           50     
+
+Punto de equilibrio:
+algoritmo     n  p  instancias  A_mediana   wilcoxon_p  cumple punto_equilibrio
+       PD todos  1          20      0.828 1.649914e-01   False                2
+       PD todos  2          20      1.215 8.590698e-03    True                2
+       PD todos  4          20      1.594 9.536743e-07    True                2
+      RyP todos  1          20      0.741 9.946556e-01   False    no se alcanza
+      RyP todos  2          20      0.677 9.997072e-01   False    no se alcanza
+      RyP todos  4          20      0.634 9.986439e-01   False    no se alcanza
+       PD   200  1          10      0.766 1.000000e+00   False                4
+       PD   200  2          10      0.959 9.345703e-01   False                4
+       PD   200  4          10      1.280 9.765625e-04    True                4
+       PD   500  1          10      1.331 4.882812e-03    True                1
+       PD   500  2          10      1.993 9.765625e-04    True                1
+       PD   500  4          10      2.785 9.765625e-04    True                1
+      RyP    50  1          10      0.613 9.677734e-01   False    no se alcanza
+      RyP    50  2          10      0.606 1.000000e+00   False    no se alcanza
+      RyP    50  4          10      0.563 9.990234e-01   False    no se alcanza
+      RyP   100  1          10      0.789 9.677734e-01   False    no se alcanza
+      RyP   100  2          10      0.886 9.677734e-01   False    no se alcanza
+      RyP   100  4          10      0.852 9.580078e-01   False    no se alcanza
+
+Ejecuciones de la ramificación y poda que agotaron el límite de 30 s:
+variante  hilos  agotaron  ejecuciones
+      rp      1         0          200
+  rp-par      1         0          200
+  rp-par      2         0          200
+  rp-par      4         0          200
+
+Calibración del umbral (PD):
+ umbral  tiempo_ms  error_ms
+    256  16.244386 13.412031
+   1024  17.493919 13.034414
+   4096  20.458118 60.164376
+  16384  18.538693 12.437880
+
+Calibración de la profundidad (RyP):
+ profundidad        instancia  hilos  mediana_ms  nodos_mediana  agotaron
+           2 DC_n100_r1000_s1      4      0.3780          336.0         0
+           4 DC_n100_r1000_s1      4      0.4685          429.0         0
+           6 DC_n100_r1000_s1      4      0.4470          429.0         0
+           8 DC_n100_r1000_s1      4      0.5225          436.0         0
+          10 DC_n100_r1000_s1      4      0.4215          430.0         0

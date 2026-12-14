@@ -1,0 +1,5 @@
+Primera corrida de la ramificación y poda del Experimento 2 (calibración de la
+profundidad y Paso 4), del 2026-12-14. Experimento2RyP escribía el tiempo con un
+decimal y los tiempos de 0.1 a 0.8 ms quedaban cuantizados, así que ambas partes
+se repitieron con tres decimales (resultados/calibracion-ryp.csv y
+resultados/exp2-ryp.csv). Se conservan como evidencia; el análisis no los usa.

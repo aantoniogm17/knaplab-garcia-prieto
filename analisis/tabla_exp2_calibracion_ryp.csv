@@ -1,0 +1,6 @@
+profundidad,instancia,hilos,mediana_ms,nodos_mediana,agotaron
+2,DC_n100_r1000_s1,4,0.378,336.0,0
+4,DC_n100_r1000_s1,4,0.4685,429.0,0
+6,DC_n100_r1000_s1,4,0.447,429.0,0
+8,DC_n100_r1000_s1,4,0.5225,436.0,0
+10,DC_n100_r1000_s1,4,0.4215,430.0,0
