@@ -39,7 +39,8 @@ public class ExportadorIncumbentesCsv implements ObservadorBusqueda, AutoCloseab
         }
     }
 
-    private void escribir(NuevaIncumbente incumbente) {
+    /** Se declara synchronized para que dos hilos nunca mezclen sus líneas. */
+    private synchronized void escribir(NuevaIncumbente incumbente) {
         String ids = incumbente.seleccionados().stream().map(String::valueOf).collect(Collectors.joining(";"));
         try {
             salida.write(System.nanoTime() + "," + incumbente.valor() + ",\"" + ids + "\"\n");
