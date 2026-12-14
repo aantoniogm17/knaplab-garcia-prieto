@@ -23,6 +23,15 @@ public abstract class ContratoSolverTest {
 
     public abstract Solver crear();
 
+    /**
+     * Si dos llamadas con la misma instancia deben dar la misma selección. Un solver paralelo puede
+     * encontrar primero otra selección óptima con el mismo valor cuando hay empates; entonces solo se
+     * exige el mismo valor.
+     */
+    protected boolean mismaSeleccionEnCadaLlamada() {
+        return true;
+    }
+
     @Test
     public void cumpleElContratoEnLasMilInstancias() {
         Solver solver = crear();
@@ -36,14 +45,19 @@ public abstract class ContratoSolverTest {
             assertLosIdSonAscendentesUnicosYEnRango(solucion, instancia, caso);
             assertValorYPesoSonLasSumas(solucion, instancia, caso);
             assertTrue(solucion.peso() <= instancia.capacidad(), caso + ": excede la capacidad");
-            assertEquals(solucion, solver.resolver(instancia), caso + ": dos llamadas difieren");
+            if (mismaSeleccionEnCadaLlamada()) {
+                assertEquals(solucion, solver.resolver(instancia), caso + ": dos llamadas difieren");
+            } else {
+                assertEquals(solucion.valor(), solver.resolver(instancia).valor(), caso + ": dos llamadas difieren en valor");
+            }
         }
     }
 
     @Test
     public void suNombreEsUnoDeLosDeLaApi() {
         assertTrue(Set.of("voraz", "pd", "rp", "fb", "externo",
-                "voraz-valor", "voraz-peso", "voraz-mejorado").contains(crear().nombre()));
+                "voraz-valor", "voraz-peso", "voraz-mejorado",
+                "pd-par", "rp-par", "portafolio").contains(crear().nombre()));
     }
 
     private static void assertLosIdSonAscendentesUnicosYEnRango(Solucion solucion, Instancia instancia, String caso) {

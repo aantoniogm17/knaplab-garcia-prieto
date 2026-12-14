@@ -17,7 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 import mx.tecnm.knaplab.instancias.ArchivoInstancias.Parametros;
 
 /**
- * Verifica las 320 instancias guardadas en la carpeta {@code instancias/} del repositorio: están
+ * Verifica las 320 instancias del conjunto fijo y las 10 de n = 500 del Experimento 2, guardadas en la
+ * carpeta {@code instancias/} del repositorio: están
  * todas, con los nombres correctos, y leer cada archivo y volver a generarlo con sus parámetros
  * produce la misma instancia.
  */
@@ -26,10 +27,13 @@ class ConjuntoInstanciasTest {
     /** Las pruebas se ejecutan con el directorio de trabajo en knaplab-core. */
     private static final Path CARPETA = Path.of("..", "instancias");
 
+    /** Las 320 del conjunto fijo y las 10 de n = 500 que agrega el Experimento 2. */
     @Test
-    void estanLas320InstanciasConLosNombresCorrectos() throws IOException {
-        Set<String> esperados = ConjuntoInstancias.delArticulo().stream()
+    void estanLas320InstanciasYLasDelExperimento2ConLosNombresCorrectos() throws IOException {
+        Set<String> esperados = Stream.concat(ConjuntoInstancias.delArticulo().stream(),
+                        ConjuntoInstancias.adicionalesExperimento2().stream())
                 .map(Parametros::nombreArchivo).collect(Collectors.toSet());
+        assertEquals(330, esperados.size());
         assertEquals(esperados, nombresDeArchivosCsv());
     }
 

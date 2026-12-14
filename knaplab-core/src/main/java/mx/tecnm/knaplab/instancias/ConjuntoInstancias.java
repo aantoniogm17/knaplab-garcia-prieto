@@ -32,14 +32,32 @@ public final class ConjuntoInstancias {
         return conjunto;
     }
 
+    /**
+     * Instancias adicionales del Experimento 2 (Práctica U2): n = 500, R = 1000, clases NC y FC y
+     * semillas 1 a 5, para un total de 10.
+     */
+    public static List<Parametros> adicionalesExperimento2() {
+        List<Parametros> conjunto = new ArrayList<>();
+        for (ClaseInstancia clase : new ClaseInstancia[] {ClaseInstancia.NC, ClaseInstancia.FC}) {
+            for (long semilla = 1; semilla <= 5; semilla++) {
+                conjunto.add(new Parametros(clase, 500, 1000, semilla));
+            }
+        }
+        return conjunto;
+    }
+
     /** Genera el conjunto en {@code carpeta} y devuelve cuántos archivos escribió. */
     public static int generar(Path carpeta) {
+        return generar(carpeta, delArticulo());
+    }
+
+    /** Genera {@code conjunto} en {@code carpeta} y devuelve cuántos archivos escribió. */
+    public static int generar(Path carpeta, List<Parametros> conjunto) {
         try {
             Files.createDirectories(carpeta);
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo crear " + carpeta, e);
         }
-        List<Parametros> conjunto = delArticulo();
         for (Parametros p : conjunto) {
             ArchivoInstancias.escribir(p.generar(), carpeta.resolve(p.nombreArchivo()));
         }
@@ -49,10 +67,12 @@ public final class ConjuntoInstancias {
     /**
      * Uso, desde la carpeta raíz del proyecto:
      * {@code java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ConjuntoInstancias instancias}.
+     * Con un segundo argumento {@code exp2} genera solo las instancias adicionales del Experimento 2.
      */
     public static void main(String[] args) {
         Path carpeta = Path.of(args.length > 0 ? args[0] : "instancias");
-        int total = generar(carpeta);
+        boolean exp2 = args.length > 1 && args[1].equals("exp2");
+        int total = generar(carpeta, exp2 ? adicionalesExperimento2() : delArticulo());
         System.out.println("Se generaron " + total + " instancias en " + carpeta.toAbsolutePath());
     }
 }
