@@ -1,0 +1,3 @@
+"Benchmark","Mode","Threads","Samples","Score","Score Error (99.9%)","Unit"
+"mx.tecnm.knaplab.bench.IncumbenteBench.compartido","thrpt",8,10,164061.444634,29009.149939,"ops/ms"
+"mx.tecnm.knaplab.bench.IncumbenteBench.sincronizado","thrpt",8,10,19233.877464,5914.958916,"ops/ms"

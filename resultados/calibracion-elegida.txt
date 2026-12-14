@@ -1,0 +1,2 @@
+umbral=256
+profundidad=2

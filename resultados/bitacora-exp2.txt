@@ -1,0 +1,81 @@
+=== P1 IncumbenteBench: inicio 2026-12-14 02:19:04
+=== P1 IncumbenteBench: fin, código 0 2026-12-14 02:24:28
+=== Paso 2.1 umbral de la PD: inicio 2026-12-14 02:24:28
+=== Paso 2.1 umbral de la PD: fin, código 0 2026-12-14 02:24:47
+=== Paso 2.2 FiltroRyP: inicio 2026-12-14 02:24:47
+DC_n50_r1000_s1          11.8 ms         1416 nodos
+DC_n50_r1000_s2           0.1 ms           70 nodos
+DC_n50_r1000_s3           0.3 ms          833 nodos
+DC_n50_r1000_s4           0.1 ms          233 nodos
+DC_n50_r1000_s5           0.1 ms          375 nodos
+FC_n50_r1000_s1           1.3 ms         7692 nodos
+FC_n50_r1000_s2           0.6 ms         1487 nodos
+FC_n50_r1000_s3          11.5 ms       209396 nodos
+FC_n50_r1000_s4           0.3 ms         1542 nodos
+FC_n50_r1000_s5           9.9 ms       149021 nodos
+DC_n100_r1000_s1          0.3 ms          336 nodos
+DC_n100_r1000_s2          0.4 ms         1294 nodos
+DC_n100_r1000_s3          0.3 ms         1731 nodos
+DC_n100_r1000_s4          0.6 ms         1871 nodos
+DC_n100_r1000_s5          0.4 ms         1547 nodos
+FC_n100_r1000_s1          1.6 ms        16988 nodos
+FC_n100_r1000_s2          0.6 ms         1887 nodos
+FC_n100_r1000_s3          0.6 ms         2722 nodos
+FC_n100_r1000_s4        498.1 ms     22520473 nodos
+FC_n100_r1000_s5          0.5 ms         2908 nodos
+20 instancias terminan y 0 quedan excluidas.
+=== Paso 2.2 FiltroRyP: fin 2026-12-14 02:24:48
+=== Paso 2.3 profundidad 2 con 4 hilos: inicio 2026-12-14 02:24:48
+=== Paso 2.3 profundidad 4 con 4 hilos: inicio 2026-12-14 02:24:48
+=== Paso 2.3 profundidad 6 con 4 hilos: inicio 2026-12-14 02:24:48
+=== Paso 2.3 profundidad 8 con 4 hilos: inicio 2026-12-14 02:24:48
+=== Paso 2.3 profundidad 10 con 4 hilos: inicio 2026-12-14 02:24:48
+=== Paso 2.3 profundidad: fin 2026-12-14 02:24:48
+=== Paso 3 PD con JMH (umbral , variantes legado,pd,pd-par-1,pd-par-2,pd-par-4): inicio 2026-12-14 02:24:55
+=== Paso 3 PD con JMH: fin, código 0 2026-12-14 02:25:58
+=== Paso 4 rp: inicio 2026-12-14 02:25:59
+=== Paso 2.1 umbral de la PD: inicio 2026-12-14 02:54:59
+=== Paso 2.1 umbral de la PD: fin, código 0 2026-12-14 02:55:17
+=== Paso 2.2 FiltroRyP: inicio 2026-12-14 02:55:17
+DC_n50_r1000_s1          10.4 ms         1416 nodos
+DC_n50_r1000_s2           0.1 ms           70 nodos
+DC_n50_r1000_s3           0.3 ms          833 nodos
+DC_n50_r1000_s4           0.1 ms          233 nodos
+DC_n50_r1000_s5           0.1 ms          375 nodos
+FC_n50_r1000_s1           1.1 ms         7692 nodos
+FC_n50_r1000_s2           0.6 ms         1487 nodos
+FC_n50_r1000_s3          12.7 ms       209396 nodos
+FC_n50_r1000_s4           0.4 ms         1542 nodos
+FC_n50_r1000_s5           7.6 ms       149021 nodos
+DC_n100_r1000_s1          0.3 ms          336 nodos
+DC_n100_r1000_s2          0.4 ms         1294 nodos
+DC_n100_r1000_s3          0.3 ms         1731 nodos
+DC_n100_r1000_s4          0.3 ms         1871 nodos
+DC_n100_r1000_s5          0.3 ms         1547 nodos
+FC_n100_r1000_s1          1.6 ms        16988 nodos
+FC_n100_r1000_s2          1.5 ms         1887 nodos
+FC_n100_r1000_s3          1.1 ms         2722 nodos
+FC_n100_r1000_s4        498.3 ms     22520473 nodos
+FC_n100_r1000_s5          0.5 ms         2908 nodos
+20 instancias terminan y 0 quedan excluidas.
+=== Paso 2.2 FiltroRyP: fin 2026-12-14 02:55:18
+=== Paso 2.3 profundidad 2 con 4 hilos: inicio 2026-12-14 02:55:18
+=== Paso 2.3 profundidad 4 con 4 hilos: inicio 2026-12-14 02:55:18
+=== Paso 2.3 profundidad 6 con 4 hilos: inicio 2026-12-14 02:55:19
+=== Paso 2.3 profundidad 8 con 4 hilos: inicio 2026-12-14 02:55:19
+=== Paso 2.3 profundidad 10 con 4 hilos: inicio 2026-12-14 02:55:19
+=== Paso 2.3 profundidad: fin 2026-12-14 02:55:19
+umbral=256
+profundidad=2
+=== Paso 3 PD con JMH (umbral 256, variantes legado,pd,pd-par-1,pd-par-2,pd-par-4): inicio 2026-12-14 02:55:22
+=== Paso 3 PD con JMH: fin, código 0 2026-12-14 03:24:39
+=== Paso 4 rp: inicio 2026-12-14 03:24:39
+=== Paso 4 rp-par 1 (profundidad 2): inicio 2026-12-14 03:24:47
+=== Paso 4 rp-par 2 (profundidad 2): inicio 2026-12-14 03:24:54
+=== Paso 4 rp-par 4 (profundidad 2): inicio 2026-12-14 03:25:01
+=== Paso 4: fin 2026-12-14 03:25:09
+=== Paso 5 análisis 2026-12-14 03:25:09
+=== Experimento 2: terminó la etapa resto 2026-12-14 03:25:13
+=== Repetición con 3 decimales (calibración de profundidad y Paso 4): inicio 2026-12-14 03:47:43
+=== Repetición con 3 decimales: fin 2026-12-14 03:48:22; profundidad 2, umbral 256 sin cambios
+=== Sensibilidad a la profundidad (FC_n100_r1000_s4, rp-par 4 hilos, d = 2, 6, 10, 14): resultados/exp2-ryp-sensibilidad.csv, 2026-12-14 03:50:54
