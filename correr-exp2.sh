@@ -4,6 +4,7 @@
 #   mvn -DskipTests package
 #   ./correr-exp2.sh            # todas las etapas, en orden
 #   ./correr-exp2.sh ryp        # solo una etapa: incumbente, calibracion, pd, ryp o analisis
+#   ./correr-exp2.sh resto      # todo menos incumbente
 # La máquina debe ser la del Experimento 1, conectada a la corriente, sin suspensión y sin otros
 # programas abiertos. P_MAX es el número de núcleos lógicos (4 en esta máquina): se mide con
 # p = 1, 2 y 4, porque con más hilos que núcleos la aceleración no es interpretable.
@@ -40,7 +41,15 @@ fi
 
 mkdir -p resultados
 BITACORA=resultados/bitacora-exp2.txt
-RYP="$JAVA -Xmx4g -cp $JAR mx.tecnm.knaplab.bench.Experimento2RyP"
+# Función y no variable: la ruta de Java puede tener espacios, como C:\Program Files.
+ryp() {
+    "$JAVA" -Xmx4g -cp "$JAR" mx.tecnm.knaplab.bench.Experimento2RyP "$@"
+}
+
+falla() {
+    echo "ERROR: $1" | tee -a "$BITACORA"
+    exit 1
+}
 
 marca() {
     echo "=== $1 $(date '+%Y-%m-%d %H:%M:%S')" | tee -a "$BITACORA"
@@ -87,10 +96,13 @@ etapa_calibracion() {
     # El orden de las profundidades importa: exp2.py asigna 10 filas a cada una, en este orden.
     for profundidad in 2 4 6 8 10; do
         marca "Paso 2.3 profundidad $profundidad con $P_MAX hilos: inicio"
-        $RYP rp-par "$P_MAX" "$profundidad" resultados/calibracion-ryp.txt resultados/calibracion-ryp.csv
+        ryp rp-par "$P_MAX" "$profundidad" resultados/calibracion-ryp.txt resultados/calibracion-ryp.csv \
+            || falla "la calibración con profundidad $profundidad terminó con error"
     done
     marca "Paso 2.3 profundidad: fin"
-    "$PYTHON" analisis/exp2.py --calibracion | tee resultados/calibracion-elegida.txt | tee -a "$BITACORA"
+    "$PYTHON" analisis/exp2.py --calibracion > resultados/calibracion-elegida.txt \
+        || falla "exp2.py --calibracion terminó con error"
+    tee -a "$BITACORA" < resultados/calibracion-elegida.txt
 }
 
 parametro() {
@@ -98,12 +110,18 @@ parametro() {
         echo "Falta resultados/calibracion-elegida.txt: corre primero ./correr-exp2.sh calibracion" >&2
         exit 1
     fi
-    grep "^$1=" resultados/calibracion-elegida.txt | cut -d= -f2
+    local valor
+    valor=$(grep "^$1=" resultados/calibracion-elegida.txt | cut -d= -f2 | tr -d '\r')
+    if [ -z "$valor" ]; then
+        echo "resultados/calibracion-elegida.txt no tiene $1: corre de nuevo ./correr-exp2.sh calibracion" >&2
+        exit 1
+    fi
+    echo "$valor"
 }
 
 etapa_pd() {
     local umbral
-    umbral=$(parametro umbral)
+    umbral=$(parametro umbral) || exit 1
     local variantes="legado,pd"
     for p in $(hilos); do
         variantes="$variantes,pd-par-$p"
@@ -111,18 +129,21 @@ etapa_pd() {
     marca "Paso 3 PD con JMH (umbral $umbral, variantes $variantes): inicio"
     "$JAVA" -jar "$JAR" Experimento2PD -p umbral="$umbral" -p variante="$variantes" \
         -rf csv -rff resultados/exp2-pd-jmh.csv
-    marca "Paso 3 PD con JMH: fin, código $?"
+    local codigo=$?
+    marca "Paso 3 PD con JMH: fin, código $codigo"
+    [ "$(wc -l < resultados/exp2-pd-jmh.csv)" -gt 100 ] || falla "exp2-pd-jmh.csv quedó incompleto"
 }
 
 etapa_ryp() {
     local profundidad
-    profundidad=$(parametro profundidad)
+    profundidad=$(parametro profundidad) || exit 1
     apartar resultados/exp2-ryp.csv
     marca "Paso 4 rp: inicio"
-    $RYP rp 1 "$profundidad" resultados/exp2-instancias-ryp.txt resultados/exp2-ryp.csv || exit 1
+    ryp rp 1 "$profundidad" resultados/exp2-instancias-ryp.txt resultados/exp2-ryp.csv || falla "rp terminó con error"
     for p in $(hilos); do
         marca "Paso 4 rp-par $p (profundidad $profundidad): inicio"
-        $RYP rp-par "$p" "$profundidad" resultados/exp2-instancias-ryp.txt resultados/exp2-ryp.csv || exit 1
+        ryp rp-par "$p" "$profundidad" resultados/exp2-instancias-ryp.txt resultados/exp2-ryp.csv \
+            || falla "rp-par con $p hilos terminó con error"
     done
     marca "Paso 4: fin"
 }
@@ -138,6 +159,12 @@ case "$ETAPA" in
     pd) etapa_pd ;;
     ryp) etapa_ryp ;;
     analisis) etapa_analisis ;;
+    resto)
+        etapa_calibracion
+        etapa_pd
+        etapa_ryp
+        etapa_analisis
+        ;;
     todo)
         etapa_incumbente
         etapa_calibracion
@@ -146,7 +173,7 @@ case "$ETAPA" in
         etapa_analisis
         ;;
     *)
-        echo "Etapa desconocida: $ETAPA (incumbente, calibracion, pd, ryp, analisis o todo)"
+        echo "Etapa desconocida: $ETAPA (incumbente, calibracion, pd, ryp, analisis, resto o todo)"
         exit 1
         ;;
 esac
