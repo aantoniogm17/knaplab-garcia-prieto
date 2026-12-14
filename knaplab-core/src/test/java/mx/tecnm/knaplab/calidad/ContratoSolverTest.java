@@ -43,7 +43,8 @@ public abstract class ContratoSolverTest {
     @Test
     public void suNombreEsUnoDeLosDeLaApi() {
         assertTrue(Set.of("voraz", "pd", "rp", "fb", "externo",
-                "voraz-valor", "voraz-peso", "voraz-mejorado").contains(crear().nombre()));
+                "voraz-valor", "voraz-peso", "voraz-mejorado",
+                "pd-par", "rp-par", "portafolio").contains(crear().nombre()));
     }
 
     private static void assertLosIdSonAscendentesUnicosYEnRango(Solucion solucion, Instancia instancia, String caso) {
