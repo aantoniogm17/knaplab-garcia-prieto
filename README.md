@@ -1,13 +1,14 @@
 # KnapLab
 
-Biblioteca en Java 21 para el problema de la mochila 0/1 (Práctica U1 — Patrones de diseño).
+Biblioteca en Java 21 para el problema de la mochila 0/1 (prácticas U1, U3 y U2: patrones de diseño,
+clases internas y concurrencia).
 
 ## Módulos
 
 - `knaplab-legacy`: clase monolítica `Optimizador` (grupo de control).
 - `knaplab-core`: KnapLab, versión con patrones (`mx.tecnm.knaplab`).
 - `knaplab-plugins`: algoritmos que el núcleo no conoce, cargados con `ServiceLoader`.
-- `knaplab-bench`: benchmarks de JMH del Experimento 1.
+- `knaplab-bench`: benchmarks de JMH y programas de los experimentos 1 y 2.
 
 ## Requisitos
 
@@ -48,6 +49,21 @@ java -jar plantuml.jar -charset UTF-8 -tpng docs/diagramas/clases.puml docs/diag
 | `ContratoSolverTest` y sus subclases | Reglas de la API para cada implementación de `Solver` en 1000 instancias (C4) |
 | `OptimalidadTest` | `pd`, `rp` y `externo` igualan a la fuerza bruta; `voraz` no la supera (C4) |
 | `EquivalenciaLegadoTest` | El legado y KnapLab dan el mismo valor en 1000 instancias (C4) |
+| `IncumbenteEstresTest` | 8 hilos proponen a la vez a la incumbente compartida; las dos correcciones no pierden actualizaciones (U2 P1) |
+| `PDParalela*Test` | Contrato, equivalencia con `pd` con 1, 2 y 8 hilos, límite de memoria y cancelación (U2 P2) |
+| `RyPParalela*Test`, `ConteoNodosTest`, `ObservadoresParalelosTest` | Contrato, equivalencia con `rp`, mismos nodos con profundidad 0, cancelación y CSV de incumbentes con 8 hilos (U2 P3) |
+| `Portafolio*Test` | Ganador, tiempo agotado, fallas de un exacto y ningún hilo sobrante (U2 P4) |
+| `Cache*Test`, `BitacoraConcurrenteTest`, `TiempoConcurrenteTest` | Decoradores seguros entre hilos (U2 P5) |
+
+`IncumbenteEstresTest` también puede correr contra la clase original de P1, que tiene los dos defectos
+y por eso falla; ese caso no corre en `mvn verify`:
+
+```bash
+mvn -pl knaplab-core -am test -Dtest=IncumbenteEstresTest -Destres.original=true -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Con 200 repeticiones falló en 9 de 10 ejecuciones; las repeticiones se cambian con
+`-Destres.repeticiones=1000`.
 
 ## Instancias de prueba
 
@@ -63,8 +79,14 @@ mvn -pl knaplab-core -am compile
 java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ConjuntoInstancias instancias
 ```
 
+El Experimento 2 agrega 10 instancias de n = 500, R = 1000, clases NC y FC y semillas 1 a 5:
+
+```bash
+java -cp knaplab-core/target/classes mx.tecnm.knaplab.instancias.ConjuntoInstancias instancias exp2
+```
+
 La generación es determinista: la misma semilla produce siempre la misma instancia. La prueba
-`ConjuntoInstanciasTest` comprueba que los 320 archivos existen y que leer cada uno y volver a
+`ConjuntoInstanciasTest` comprueba que los 330 archivos existen y que leer cada uno y volver a
 generarlo con sus parámetros produce la misma instancia.
 
 ## Experimento 1
@@ -96,7 +118,59 @@ La comparación de los criterios del voraz se genera con:
 java -cp knaplab-bench/target/benchmarks.jar mx.tecnm.knaplab.bench.ComparaCriterios
 ```
 
+## Experimento 2
+
+Mide la aceleración de la programación dinámica y de la ramificación y poda paralelas con p = 1, 2 y
+4 hilos, los núcleos lógicos de la máquina de `resultados/maquina.txt`. Se corre en la misma
+computadora que el Experimento 1, conectada a la corriente, sin suspensión y sin otros programas
+abiertos. Desde la raíz del repositorio, en Git Bash o Linux:
+
+```bash
+mvn -DskipTests package
+bash correr-exp2.sh            # todas las etapas, varias horas
+bash correr-exp2.sh ryp        # una sola etapa: incumbente, calibracion, pd, ryp o analisis
+```
+
+| Etapa | Qué hace | Escribe en `resultados/` |
+|---|---|---|
+| `incumbente` | `IncumbenteBench` (P1) | `incumbente-bench.csv` |
+| `calibracion` | Umbral de la PD con `pd-par-4`; `FiltroRyP`; profundidad 2 a 10 con `rp-par` y 4 hilos | `calibracion-pd.csv`, `exp2-instancias-ryp.txt`, `exp2-excluidas.txt`, `calibracion-ryp.txt`, `calibracion-ryp.csv`, `calibracion-elegida.txt` |
+| `pd` | `Experimento2PD` con JMH y el umbral elegido | `exp2-pd-jmh.csv` |
+| `ryp` | `Experimento2RyP` con `rp 1` y `rp-par` con 1, 2 y 4 hilos, con la profundidad elegida | `exp2-ryp.csv` |
+| `analisis` | `python analisis/exp2.py` | `exp2-resumen.txt` |
+
+`resultados/bitacora-exp2.txt` registra el inicio y el fin de cada paso. Los programas también se
+pueden correr por separado:
+
+```bash
+java -jar knaplab-bench/target/benchmarks.jar IncumbenteBench -rf csv -rff resultados/incumbente-bench.csv
+java -jar knaplab-bench/target/benchmarks.jar Experimento2PD -p umbral=U -rf csv -rff resultados/exp2-pd-jmh.csv
+java -Xmx4g -cp knaplab-bench/target/benchmarks.jar mx.tecnm.knaplab.bench.FiltroRyP
+java -Xmx4g -cp knaplab-bench/target/benchmarks.jar mx.tecnm.knaplab.bench.Experimento2RyP rp-par 4 6 resultados/exp2-instancias-ryp.txt resultados/exp2-ryp.csv
+python analisis/exp2.py            # tabla_exp2.csv, fig_exp2_aceleracion.pdf, fig_exp2_nodos.pdf y tablas del anexo
+python analisis/exp2.py --calibracion
+```
+
+`Experimento2RyP` agrega filas al final de su archivo de salida; `correr-exp2.sh` mueve el archivo
+anterior a `.anterior` antes de empezar. El CSV de la calibración de la profundidad no tiene columna de
+profundidad: `exp2.py` asigna 10 filas a cada profundidad en el orden 2, 4, 6, 8 y 10.
+
 ## Clases y roles
+
+### Concurrencia (`mx.tecnm.knaplab.paralelo`)
+
+| Clase | Rol |
+|---|---|
+| `Cancelacion`, `CanceladoException`, `SolverCancelable` | Cancelación cooperativa: el cálculo revisa la señal y lanza la excepción. `pd` y `rp` la implementan. |
+| `IncumbenteCompartido` | Mejor solución compartida entre hilos, sin candados (`AtomicReference` y `compareAndExchange`). |
+| `IncumbenteSincronizado` | La misma corrección con `synchronized`. |
+| `PDParalela` | `"pd-par"`: las columnas de cada fila se calculan con Fork/Join (`FilaTask`) en el pool que recibe. |
+| `RyPParalela` | `"rp-par"`: reparte los primeros niveles del árbol (`NodoTask`) y explora cada subárbol con `RamificacionPoda.explorarDesde`. |
+| `NodoInicial`, `ResultadoRyP` | Nodo desde el que empieza una exploración; solución y nodos explorados. |
+| `Portafolio`, `ResultadoPortafolio` | `"portafolio"`: lanza `pd`, `rp` y `voraz` a la vez con `CompletableFuture` y regresa el primer exacto o, al agotarse el tiempo, el voraz. |
+
+Ningún solver paralelo usa `ForkJoinPool.commonPool()` ni `parallelStream`: reciben su pool, y quien
+lo crea lo cierra. Los decoradores de tiempo, bitácora y caché son seguros entre hilos (P5).
 
 El diagrama está en `docs/diagramas/clases.png` (fuente: `clases.puml`).
 
